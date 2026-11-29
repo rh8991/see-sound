@@ -609,6 +609,7 @@ main {
   background: #ddd;
   outline: none;
   -webkit-appearance: none;
+  appearance: none;
   direction: ltr;
 }
 
@@ -2893,73 +2894,15 @@ footer p {
   font-weight: 600;
   color: #888;
   direction: ltr;
+  margin-bottom: 2px;
+}
+
+.note-card-freq {
+  font-size: 0.95em;
+  font-weight: 600;
+  color: #764ba2;
+  direction: ltr;
   margin-bottom: 8px;
-}
-
-/* Tuner */
-.tuner {
-  margin-top: 6px;
-}
-
-.tuner-scale {
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.7em;
-  color: #999;
-  font-weight: 600;
-  margin-bottom: 3px;
-}
-
-.tuner-bar {
-  position: relative;
-  height: 14px;
-  background: linear-gradient(
-    to left,
-    #f5b7b1 0%,
-    #f9e79f 35%,
-    #a9dfbf 50%,
-    #f9e79f 65%,
-    #f5b7b1 100%
-  );
-  border-radius: 7px;
-}
-
-.tuner-center {
-  position: absolute;
-  inset-inline-start: 50%;
-  top: 0;
-  bottom: 0;
-  width: 2px;
-  margin-inline-start: -1px;
-  background: rgba(0, 0, 0, 0.25);
-}
-
-.tuner-needle {
-  position: absolute;
-  inset-inline-start: 50%;
-  top: -2px;
-  bottom: -2px;
-  width: 5px;
-  margin-inline-start: -2.5px;
-  border-radius: 3px;
-  background: #764ba2;
-  transition: inset-inline-start 0.12s linear, background 0.2s ease;
-}
-
-.tuner-needle.in-tune {
-  background: #27ae60;
-}
-
-.tuner-cents {
-  margin-top: 8px;
-  font-size: 0.9em;
-  font-weight: 600;
-  color: #777;
-  min-height: 1.4em;
-}
-
-.tuner-cents.in-tune {
-  color: #27ae60;
 }
 
 /* Input level meter */
