@@ -1,0 +1,259 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   Lab layout for phones and tablets (Galaxy Tab S6 Lite), both orientations.
+   Loaded after style.css; every rule is scoped to body.lab so it wins over
+   the older breakpoints there without touching them.
+
+   Portrait  : header → wave (sticky) → controls; the page scrolls.
+   Landscape : wave | controls side by side, one screen high; only the
+               controls column scrolls.
+   Always    : a fixed bottom bar with play / pause / clear and the links to
+               Simon, the bottles game and songs.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+body.lab {
+  --bar-h: 76px;
+  --bar-bg: #ffffff;
+  --ink-soft: #5b6185;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* ── Header: compact everywhere ─────────────────────────────────────── */
+body.lab .app-header { padding: 8px 14px; }
+body.lab .header-top { gap: 10px; }
+body.lab .header-top .logo { height: 44px; width: auto; }
+body.lab .header-top h1 { font-size: clamp(1.25em, 3.2vw, 1.8em); margin: 0; }
+body.lab .info-btn { width: 44px; height: 44px; min-width: 44px; font-size: 1.3em; }
+body.lab .subtitle { margin-top: 2px; font-size: 0.9em; }
+
+/* ── Bottom bar ─────────────────────────────────────────────────────── */
+body.lab .lab-bar {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 120;               /* under the songs panel (150) and modals (1000) */
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+  background: var(--bar-bg);
+  border-top: 2px solid #e4e6f6;
+  box-shadow: 0 -6px 20px rgba(40, 40, 90, 0.12);
+}
+body.lab .lab-transport {
+  display: flex;
+  gap: 8px;
+  flex: 1 1 auto;
+  margin: 0;
+  flex-wrap: nowrap;
+}
+body.lab .lab-nav { display: flex; gap: 8px; flex: 0 0 auto; }
+
+body.lab .lab-transport .btn,
+body.lab .lab-nav > a,
+body.lab .lab-nav > button {
+  position: static;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 56px;
+  min-width: 0;
+  margin: 0;
+  padding: 0 16px;
+  border-radius: 14px;
+  font-size: 1.05em;
+  font-weight: 700;
+  line-height: 1.1;
+  box-shadow: none;
+  transform: none;
+  white-space: nowrap;
+}
+body.lab .lab-transport .btn { flex: 1 1 0; }
+body.lab .lab-nav > a:hover,
+body.lab .lab-nav > button:hover { transform: none; }
+body.lab .bar-ico { font-size: 1.15em; line-height: 1; }
+body.lab .lab-nav .material-symbols-outlined { font-size: 1.7em; line-height: 1; }
+body.lab .lab-nav .simon-fab-label,
+body.lab .lab-nav .spectro-fab-label,
+body.lab .lab-nav .songs-fab-label { font-size: 1em; }
+
+/* Admin link now lives in the ℹ tour window */
+body.lab .tour-admin-link {
+  display: block;
+  margin-top: 14px;
+  text-align: center;
+  font-size: 0.9em;
+  color: #667eea;
+  font-weight: 600;
+  text-decoration: none;
+}
+body.lab .app-footer { display: none; }
+
+/* ── Controls: touch-friendly sizes ─────────────────────────────────── */
+body.lab .tab-btn { min-height: 46px; padding: 8px 12px; font-size: 1em; }
+body.lab .category-btn { min-height: 46px; }
+body.lab .sample-btn {
+  white-space: pre-line;      /* note name on one line, Hz on the next */
+  unicode-bidi: plaintext;    /* "261.63 Hz" reads left-to-right on its own line */
+  min-height: 64px;
+  font-size: 1em;
+  line-height: 1.3;
+}
+body.lab .frequency-slider { height: 8px; margin: 14px 0; }
+body.lab .frequency-slider::-webkit-slider-thumb { width: 28px; height: 28px; }
+body.lab .frequency-slider::-moz-range-thumb { width: 28px; height: 28px; }
+body.lab .super-clear-btn { min-width: 44px; min-height: 44px; }
+
+/* The controls never scroll inside themselves; the page (portrait) or the
+   controls column (landscape) does the scrolling. */
+body.lab .tabs-content,
+body.lab .tab-pane,
+body.lab .samples-grid,
+body.lab #samplesContainer {
+  overflow: visible;
+  flex: none;
+  max-height: none;
+}
+
+/* ═══ PORTRAIT ══════════════════════════════════════════════════════ */
+@media (orientation: portrait) {
+  body.lab .app-container {
+    height: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow: visible;
+    padding-bottom: calc(var(--bar-h) + 16px + env(safe-area-inset-bottom));
+  }
+  body.lab .dual-layout {
+    flex: none;
+    flex-direction: column;
+    overflow: visible;
+    padding: 10px;
+    gap: 10px;
+    height: auto;
+  }
+  /* The wave stays on screen while the controls scroll under it */
+  body.lab .visualization-panel {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    flex: none;
+    height: clamp(190px, 30vh, 460px);
+    height: clamp(190px, 30dvh, 460px);
+    min-height: 0;
+    max-height: none;
+    padding: 8px 10px;
+    box-shadow: 0 6px 16px rgba(40, 40, 90, 0.12);
+  }
+  body.lab .visualization-panel h2 { display: none; }
+  body.lab .waveform-canvas { margin-bottom: 6px; }
+  body.lab .canvas-info { padding: 4px 8px; }
+  body.lab .controls-panel {
+    flex: none;
+    width: auto;
+    max-width: none;
+    height: auto;
+    max-height: none;
+    overflow: visible;
+    padding: 10px 12px 14px;
+  }
+  body.lab .samples-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+}
+
+/* Tablet portrait (S6 Lite: ~800 px wide) */
+@media (orientation: portrait) and (min-width: 600px) {
+  body.lab .visualization-panel {
+    height: clamp(260px, 34vh, 520px);
+    height: clamp(260px, 34dvh, 520px);
+  }
+  body.lab .visualization-panel h2 { display: block; font-size: 1.05em; margin-bottom: 6px; }
+  body.lab .samples-grid { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  body.lab .sample-btn { min-height: 72px; font-size: 1.1em; }
+}
+
+/* ═══ LANDSCAPE ═════════════════════════════════════════════════════ */
+@media (orientation: landscape) {
+  body.lab .app-container {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+    padding-bottom: 0;
+  }
+  body.lab .dual-layout {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: auto;
+    flex-direction: row;
+    overflow: hidden;
+    padding: 10px;
+    gap: 10px;
+    margin-bottom: calc(var(--bar-h) + env(safe-area-inset-bottom));
+  }
+  body.lab .visualization-panel {
+    position: relative;
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+  }
+  body.lab .controls-panel {
+    flex: 0 0 clamp(300px, 38vw, 480px);
+    width: auto;
+    max-width: none;
+    height: auto;
+    max-height: none;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  body.lab .samples-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+}
+
+/* Phones on their side: every pixel of height counts */
+@media (orientation: landscape) and (max-height: 500px) {
+  body.lab { --bar-h: 60px; }
+  body.lab .app-header { padding: 4px 12px; }
+  body.lab .subtitle { display: none; }
+  body.lab .header-top .logo { height: 30px; }
+  body.lab .header-top h1 { font-size: 1.15em; }
+  body.lab .info-btn { width: 40px; height: 40px; min-width: 40px; font-size: 1.1em; }
+  body.lab .dual-layout { padding: 6px; gap: 6px; }
+  body.lab .visualization-panel { padding: 6px 8px; }
+  body.lab .visualization-panel h2 { display: none; }
+  body.lab .canvas-info { padding: 3px 8px; font-size: 0.85em; }
+  body.lab .waveform-canvas { margin-bottom: 4px; }
+  body.lab .lab-bar { padding: 5px 10px calc(5px + env(safe-area-inset-bottom)); gap: 8px; }
+  body.lab .lab-transport .btn,
+  body.lab .lab-nav > a,
+  body.lab .lab-nav > button { min-height: 46px; padding: 0 12px; font-size: 0.95em; }
+  body.lab .sample-btn { min-height: 54px; }
+}
+
+/* ═══ PHONES (narrow): bar becomes a 6-item icon + label strip ══════ */
+@media (max-width: 599px) {
+  body.lab { --bar-h: 72px; }
+  body.lab .subtitle { display: none; }
+  body.lab .header-top .logo { height: 34px; }
+  body.lab .lab-bar { gap: 4px; padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); }
+  body.lab .lab-transport,
+  body.lab .lab-nav { flex: 3 1 0; gap: 4px; }
+  body.lab .lab-transport .btn,
+  body.lab .lab-nav > a,
+  body.lab .lab-nav > button {
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 2px;
+    min-height: 56px;
+    padding: 4px 2px;
+    font-size: 12px;
+    border-radius: 12px;
+  }
+  body.lab .bar-ico { font-size: 20px; }
+  body.lab .lab-nav .material-symbols-outlined { font-size: 24px; }
+  body.lab .lab-nav .simon-fab-label,
+  body.lab .lab-nav .spectro-fab-label,
+  body.lab .lab-nav .songs-fab-label { font-size: 12px; letter-spacing: 0; }
+}
