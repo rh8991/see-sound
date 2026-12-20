@@ -3216,3 +3216,32 @@ footer p {
     margin-bottom: 0;
   }
 }
+
+/* ── Tablets (e.g. Galaxy Tab S6 Lite, ~1333×800 / 800×1333 CSS px) ─────── */
+
+/* The bottles FAB sat stacked above the Simon FAB and covered the lab's
+   play / pause / clear buttons. On tablet-width screens put it beside Simon
+   in the bottom row instead, below the panels. */
+@media (min-width: 600px) {
+  .spectro-fab {
+    bottom: 28px;
+    left: 168px;
+  }
+}
+
+/* Touch screens: the "+" (add to superposition) dot was 22px — too small for
+   children's fingers. */
+@media (pointer: coarse) {
+  .sample-add-super-btn {
+    width: 34px;
+    height: 34px;
+    font-size: 1.1em;
+    bottom: 3px;
+    right: 3px;
+  }
+
+  /* keep the note label clear of the bigger "+" dot */
+  .sample-btn-wrapper .sample-btn {
+    padding-right: 40px;
+  }
+}
