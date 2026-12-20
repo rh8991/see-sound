@@ -42,11 +42,11 @@
     display:inline-block; align-self:flex-start;
     background:var(--amber); color:var(--navy);
     font-weight:800; font-size:clamp(14px,1.4vw,20px);
-    padding:4px 16px; border-radius:999px; margin-bottom:1.6vh;
+    padding:4px 16px; border-radius:999px; margin-bottom:1.2vh;
   }
   .slide.dark .part-tag{ background:var(--amber); }
   .slide h1{ font-size:clamp(34px,5.4vw,78px); margin:0 0 2vh; line-height:1.1; font-weight:800; }
-  .slide h2{ font-size:clamp(28px,3.8vw,56px); margin:0 0 2.4vh; line-height:1.15; font-weight:800; color:var(--navy); }
+  .slide h2{ font-size:clamp(26px,3.4vw,52px); margin:0 0 1.8vh; line-height:1.15; font-weight:800; color:var(--navy); }
   .slide.dark h2{ color:#fff; }
   .lead{ font-size:clamp(20px,2.2vw,34px); max-width:46ch; margin:0 0 2vh; }
   .slide.dark .lead{ color:#DCE4F5; }
@@ -54,8 +54,8 @@
   /* Read-aloud bridge: the thing the instructor reads to link the parts */
   .bridge{
     background:var(--card); border-inline-start:8px solid var(--teal);
-    border-radius:14px; padding:2.2vh 2vw; margin:0 0 2.6vh;
-    font-size:clamp(20px,2.1vw,32px); max-width:60ch;
+    border-radius:14px; padding:1.8vh 1.8vw; margin:0 0 2vh;
+    font-size:clamp(18px,1.9vw,30px); max-width:64ch;
     box-shadow:0 2px 0 var(--line);
   }
   .bridge .label{
@@ -88,10 +88,39 @@
     background:var(--navy); color:var(--amber); font-family:'Rubik',sans-serif; font-weight:800;
   }
   .steps b{ font-family:'Rubik',sans-serif; color:var(--navy); }
-  .questions{ list-style:none; padding:0; margin:0; display:grid; gap:1.4vh; }
+  /* Safety / warning strip */
+  .alert{
+    display:flex; gap:.7em; align-items:flex-start; max-width:60ch;
+    background:#FFE9E6; color:#7A1E12; border:2px solid var(--coral); border-radius:12px;
+    padding:1vh 1.2vw; font-size:clamp(16px,1.5vw,24px); margin-top:1.4vh;
+  }
+  .alert b{ font-family:'Rubik',sans-serif; }
+  .slide.dark .alert{ background:#3A1A2A; color:#FFD7D1; }
+
+  /* Frequency chips (Chladni, alien message) */
+  .freqs{ display:flex; flex-wrap:wrap; gap:1vw; margin:.6vh 0 1.6vh; }
+  .freq{
+    background:var(--navy); color:#fff; border-radius:14px; padding:.9vh 1.2vw; min-width:7ch;
+    font-family:'Rubik',sans-serif; font-weight:800; font-size:clamp(18px,1.9vw,32px); text-align:center;
+  }
+  .freq small{ display:block; font-family:'Heebo',sans-serif; font-weight:500; font-size:.48em; color:#C9D3EA; margin-top:.2em; }
+  .slide.dark .freq{ background:var(--amber); color:var(--navy); }
+  .slide.dark .freq small{ color:#5A4300; }
+
+  .h3{ font-family:'Rubik',sans-serif; font-weight:800; color:var(--navy); font-size:clamp(20px,2vw,30px); margin:0 0 1vh; }
+  .slide.dark .h3{ color:var(--amber); }
+  .kit{ font-size:clamp(15px,1.25vw,20px); color:#5C6680; margin:0 0 1.6vh; }
+  .kit b{ color:var(--navy); }
+  .explain{
+    background:#E7F7F5; border-radius:12px; padding:1.2vh 1.2vw; margin-top:1.6vh;
+    font-size:clamp(16px,1.5vw,24px); max-width:62ch;
+  }
+  .explain b{ font-family:'Rubik',sans-serif; color:var(--teal-dark); }
+
+  .questions{ list-style:none; padding:0; margin:0; display:grid; gap:1vh; }
   .questions li{
-    font-size:clamp(20px,2.2vw,34px); background:var(--card); border-radius:14px;
-    padding:1.4vh 1.6vw; border:2px solid var(--line);
+    font-size:clamp(18px,1.9vw,30px); background:var(--card); border-radius:14px;
+    padding:1vh 1.4vw; border:2px solid var(--line);
   }
   .questions li::before{ content:"?"; font-family:'Rubik',sans-serif; font-weight:800; color:var(--coral); margin-inline-end:.6em; }
 
@@ -133,9 +162,10 @@
 
   /* Instructor notes — hidden from the class until N is pressed */
   .notes{
-    display:none; margin-top:2vh; background:#FFF6D9; color:#4A3A00;
-    border:2px dashed var(--amber-dark); border-radius:12px; padding:1.4vh 1.4vw;
-    font-size:clamp(15px,1.25vw,20px); max-width:70ch;
+    display:none; position:fixed; z-index:5; inset:auto 16px 76px auto; width:min(560px,calc(100vw - 32px));
+    max-height:40vh; overflow:auto; background:#FFF6D9; color:#4A3A00;
+    border:2px dashed var(--amber-dark); border-radius:12px; padding:12px 16px;
+    font-size:clamp(14px,1.1vw,18px); box-shadow:0 8px 24px rgba(0,0,0,.18);
   }
   .notes::before{ content:"למדריך/ה (לא לכיתה): "; font-weight:700; }
   body.show-notes .notes{ display:block; }
@@ -196,6 +226,22 @@
     <div class="notes">מתחילים בהדגמת "מדמיין הקול" (לייזר). מחשיכים את החדר. אסור לכוון את הקרן, גם לא את המוחזרת, לעבר עיניים.</div>
   </section>
 
+  <!-- Part 1 · laser demo -->
+  <section class="slide" data-title="חלק 1: מדמיין הקול">
+    <span class="part-tag">חלק 1 · הדגמה</span>
+    <h2>איך אפשר "לראות" קול?</h2>
+    <div class="bridge"><span class="label">להקראה</span>
+      מה בכלל צליל? ואיך אפשר "לראות" אותו? הנה הכלי הראשון שלכם: מדמיין הקול. שימו לב מה קורה על הקיר כשאני מדבר או שר אל תוך המכשיר. למה לדעתכם זה קורה?
+    </div>
+    <ul class="questions">
+      <li>מה אתם רואים על הקיר?</li>
+      <li>מה משתנה כשהצליל גבוה יותר? וכשהוא חזק יותר?</li>
+      <li>מה בעצם יוצר את הצורה?</li>
+    </ul>
+    <div class="alert"><span>⚠️</span><span><b>בטיחות:</b> לעולם לא מכוונים את קרן הלייזר, גם לא את המוחזרת, לעבר עיניים.</span></div>
+    <div class="notes">מחשיכים את החדר. מכוונים את הלייזר למראה הזעירה שעל קרום הגומי, כך שהאור המוחזר פוגע בקיר. מדברים, שרים, מזמזמים. משנים גובה צליל ועוצמה ומבקשים מהילדים לתאר את השינוי. המדריך/ה מרכיב/ה משקפי מגן.</div>
+  </section>
+
   <!-- 1 · Part 2 · what is a wave -->
   <section class="slide" data-title="חלק 2: קול הוא גל">
     <span class="part-tag">חלק 2 · הסבר</span>
@@ -240,6 +286,18 @@
     <div class="notes">זוג לכל טאבלט. בשמירת ניקוד בסיימון מקלידים שם פרטי או שם קבוצה בלבד. שאלות סיכום: איזה גל דורש יותר אנרגיה? מה תחום התדרים ששמעתם?</div>
   </section>
 
+  <!-- Part 3 · wrap-up questions -->
+  <section class="slide" data-title="חלק 3: סיכום הטאבלטים">
+    <span class="part-tag">חלק 3 · סיכום</span>
+    <h2>מה גיליתם בטאבלט?</h2>
+    <ul class="questions">
+      <li>איזה גל דורש יותר אנרגיה: חזק או חלש? גבוה או נמוך?</li>
+      <li>באיזה תחום תדרים הצלחתם לשמוע צליל? איך זה ביחס ל-20–20,000 Hz?</li>
+      <li>מה קורה אצל חייזרים ששומעים ("רואים") תחום אחר של צלילים?</li>
+    </ul>
+    <div class="notes">תחום השמיעה האנושי הרשמי הוא 20–20,000 Hz, ורוב הילדים ישמעו גבוה יותר ממבוגרים. מחברים לסיפור: אולי לחייזרים יש תחום אחר.</div>
+  </section>
+
   <!-- 3 · Part 4 · ripple tank / simulator -->
   <section class="slide" data-title="חלק 4: התפשטות גל">
     <span class="part-tag">חלק 4 · הדגמה</span>
@@ -269,9 +327,143 @@
     <ul class="questions">
       <li>מה יקרה אם תדברו ליד קיר? האם הקיר עוצר את הקול?</li>
       <li>איך המרחק משפיע על העוצמה שבה שומעים את הקול?</li>
-      <li>למה קול לא יכול לעבור בין כוכבים, וגלי רדיו כן?</li>
+      <li>למה קול לא יכול לעבור בין כוכבים, וגלי רדיו כן? למה צריך טלסקופ כדי לקלוט את התשדיר?</li>
+      <li>אם כל נקודה רק עולה ויורדת, מה בעצם זז קדימה?</li>
     </ul>
-    <div class="notes">בהמשך: חלק 5, קערה טיבטית. אב הטיפוס נגמר כאן.</div>
+    <div class="notes">קול צריך חומר (אוויר, מים, קיר) כדי לעבור. בחלל אין אוויר, ולכן התשדיר הגיע כגל רדיו. את השאלה האחרונה שואלים אם השתמשתם בסימולטורים. מה שזז קדימה הוא האנרגיה, לא המים.</div>
+  </section>
+
+  <!-- Part 5 · singing bowl -->
+  <section class="slide" data-title="חלק 5: קערה טיבטית">
+    <span class="part-tag">חלק 5 · הדגמה</span>
+    <h2>קערה שמזיזה מים</h2>
+    <div class="bridge"><span class="label">קישור (להקראה)</span>
+      באמבט מנוע יצר גלים במים. עכשיו נראה שגם צליל יכול להזיז מים: הקערה רוטטת, והרטט עובר למים. הסתכלו טוב על המים כשהקערה "שרה".
+    </div>
+    <ul class="questions">
+      <li>מה קורה למים כשהצליל מתחזק?</li>
+      <li>האם זה מזכיר משהו שכבר ראינו היום?</li>
+    </ul>
+    <div class="notes">ממלאים מעט מים. משפשפים את השפה במקל בתנועה מעגלית אחידה עד שנשמע צליל מתמשך. בתהודה חזקה המים "קופצים" ומתיזים טיפות. משנים מהירות ולחץ ומראים את ההשפעה. החיבור לחלק 1: גם שם הרטט הזיז משהו (קרום הגומי).</div>
+  </section>
+
+  <!-- Part 6 · marbles on a water tray -->
+  <section class="slide" data-title="חלק 6: גולות על מגש מים">
+    <span class="part-tag">חלק 6 · התנסות בזוגות</span>
+    <h2>בונים בעצמנו את דפוסי התשדיר</h2>
+    <div class="bridge"><span class="label">קישור (להקראה)</span>
+      בתוך התשדיר גילינו שני דפוסים: אחד איטי וחזק, ואחד מהיר וחלש. אולי אלה שני "קולות" בשיחה חוצנית! עכשיו אתם תהיו מקור הגל: במגש תיצרו את הדפוסים בעצמכם.
+    </div>
+    <ol class="steps">
+      <li><b>גלים איטיים וחזקים:</b> עוצמה גבוהה או נמוכה? תדר גבוה או נמוך?</li>
+      <li><b>גלים מהירים וחלשים:</b> עוצמה גבוהה או נמוכה? תדר גבוה או נמוך?</li>
+      <li><b>חקו דפוס הליכה</b> של בן אדם</li>
+      <li><b>הקישו בקצב קבוע,</b> ואחר כך בקצב לא קבוע. מה ההבדל?</li>
+    </ol>
+    <p class="kit"><b>לכל זוג:</b> צלחת שטוחה עם מים · 2 גולות זכוכית קטנות ו-2 גדולות · 2 כדורי קלקר קטנים ו-2 גדולים</p>
+    <div class="notes">גולה גדולה שנופלת מגובה = גל חזק (משרעת גדולה). הקשות מהירות = תדר גבוה. מבקשים מכל זוג להראות לכיתה דפוס אחד.</div>
+  </section>
+
+  <!-- Part 7 · steel bowl membrane + sand -->
+  <section class="slide" data-title="חלק 7: ממברנה וחול">
+    <span class="part-tag">חלק 7 · התנסות בקבוצות</span>
+    <div class="split text-wide">
+      <div>
+        <h2>קול שמזיז חול</h2>
+        <div class="bridge"><span class="label">קישור (להקראה)</span>
+          במגש יצרתם גלים בידיים. עכשיו הרמקול ייצר אותם: נשתמש בקול כדי להזיז חול, ונבדוק איך התדר והעוצמה משנים את מה שרואים.
+        </div>
+        <ol class="steps">
+          <li><b>רמקול בתוך הקערה,</b> מחובר לטאבלט בבלוטוס</li>
+          <li><b>ניילון נצמד</b> מתוח היטב על כל הקערה</li>
+          <li><b>מעט חול</b> על הניילון, ומפעילים מוזיקה</li>
+          <li><b>מחולל תדרים:</b> מתחילים ב-50–100 Hz ועולים לאט. רושמים מתי מופיע דפוס</li>
+          <li><b>עוצמה:</b> מאיזו עוצמה החול מתחיל לזוז?</li>
+        </ol>
+      </div>
+      <div>
+        <div class="explain"><b>מה זו ממברנה?</b> יריעה דקה וגמישה שמתוחה על פתח, ואצלנו זה הניילון. הרמקול דוחף ומושך את האוויר בקערה, והממברנה עולה ויורדת בקצב של הצליל. החול קופץ, וכך רואים את תנועת האוויר.</div>
+        <p class="kit" style="margin-top:2vh"><b>לכל קבוצה (3–4):</b> מגש · קערת נירוסטה · רמקול JBL · ניילון נצמד · כוסית עם חול מסונן · טאבלט</p>
+        <div class="alert"><span>🧹</span><span>עובדים <b>רק על המגש</b>, כדי לא ללכלך את השולחן.</span></div>
+      </div>
+    </div>
+    <div class="notes">החיבור: הממברנה כאן, קרום הגומי במדמיין הקול (חלק 1) ועור התוף באוזן הם אותו רעיון.</div>
+  </section>
+
+  <!-- Part 8 · Chladni plate -->
+  <section class="slide dark" data-title="חלק 8: לוח כלאדני">
+    <span class="part-tag">חלק 8 · הדגמה</span>
+    <h2>הגילוי: החייזרים <em>רואים</em> צלילים</h2>
+    <div class="bridge"><span class="label">קישור (להקראה)</span>
+      ראיתם במו עיניכם שקול יוצר תבניות בחול. ניתוח התשדיר חשף שמי ששלח אותו לא שומע צלילים כמונו. הוא רואה דפוסים! הם יכולים "לראות" איך אנחנו מדברים, נושמים והולכים. הם לא מדברים כמונו, הם מציירים בעזרת קול.
+    </div>
+    <div class="h3">תדרים שבהם נוצרות צורות, מהפשוטה למורכבת:</div>
+    <div class="freqs">
+      <div class="freq">241<small>Hz</small></div>
+      <div class="freq">711<small>Hz</small></div>
+      <div class="freq">1299<small>Hz</small></div>
+      <div class="freq">1453<small>Hz</small></div>
+      <div class="freq">1870<small>Hz</small></div>
+    </div>
+    <ul class="questions" style="color:var(--ink)">
+      <li>איך מקבלים צורה פשוטה, ואיך צורה מורכבת?</li>
+      <li>מה יקרה אם נגביר או נחליש את העוצמה?</li>
+    </ul>
+    <div class="notes">מפזרים מלח מהמלחייה על הלוח ומפעילים בכל תדר בתורו. תדר גבוה = דפוס קטן ומורכב יותר. עוצמה חזקה = דפוס בולט ומהיר. הסבר מלא ותיאור הדפוסים: בקובץ ההרחבה, חלק 8.</div>
+  </section>
+
+  <!-- Part 9 · send the answer -->
+  <section class="slide" data-title="חלק 9: שולחים תשובה לחייזרים">
+    <span class="part-tag">חלק 9 · משימת סיכום</span>
+    <h2>שולחים תשובה לחייזרים</h2>
+    <div class="bridge"><span class="label">קישור (להקראה)</span>
+      עכשיו אנחנו יודעים איך החייזרים "קוראים": הם רואים את הצורה שהקול יוצר, וכל תדר הוא ציור אחר. מתחלקים ל-5 קבוצות. כל קבוצה מפיקה צליל אחד, ויחד ניצור את הודעת התשובה הראשונה.
+    </div>
+    <div class="h3">חמשת התדרים להודעה:</div>
+    <div class="freqs">
+      <div class="freq">129<small>קונטרבס · מיתר 2 משמאל</small></div>
+      <div class="freq">645<small>אבנים נסורות</small></div>
+      <div class="freq">1335<small>קסילופון אבן · קליד 3 מימין</small></div>
+      <div class="freq">1636<small>קולן</small></div>
+      <div class="freq">2304<small>קסילופון מתכת · קליד 5 משמאל</small></div>
+    </div>
+    <div class="alert"><span>👽</span><span><b>שימו לב!</b> לא שולחים תדרים מעל 3,500 Hz. החייזרים רגישים להם, והם עלולים "לסנוור" אותם ולפגוע בתקשורת.</span></div>
+    <div class="notes">אפשרות א': מתחם הקול בפארק המדע, כל קבוצה עם טאבלט. אפשרות ב' (בכיתה): בשקופית הבאה.</div>
+  </section>
+
+  <!-- Part 9B · glass bottles -->
+  <section class="slide" data-title="חלק 9ב: בקבוקי זכוכית">
+    <span class="part-tag">חלק 9 · אפשרות ב' בכיתה</span>
+    <div class="split text-wide">
+      <div>
+        <h2>מכוונים בקבוק לתדר</h2>
+        <ol class="steps">
+          <li><b>מקישים על הבקבוק הריק</b> ומודדים בטאבלט. זה הצליל הגבוה ביותר שלו</li>
+          <li><b>מוסיפים מעט מים</b> ומקישים שוב. הצליל יורד</li>
+          <li><b>חוזרים</b> (מעט מים, הקשה, בדיקה) עד שמגיעים לתדר של הקבוצה</li>
+        </ol>
+        <div class="alert"><span>💧</span><span><b>ממלאים לאט!</b> מים שהוספנו כבר אי אפשר להוציא. אם הוספנו יותר מדי, הצליל יורד מתחת לתדר שרצינו.</span></div>
+      </div>
+      <div>
+        <div class="explain"><b>למה המים משנים את הצליל?</b> כשמקישים, הזכוכית רוטטת יחד עם המים שבתוכה. ככל שיש יותר מים, הרטט איטי יותר והצליל נמוך יותר.</div>
+        <p class="kit" style="margin-top:2vh"><b>לכל קבוצה (3–4):</b> מגש · משטפת מים · בקבוק זכוכית ריק · מקל הקשה מעץ · טאבלט</p>
+      </div>
+    </div>
+    <div class="notes">לבדוק מראש אילו מחמשת התדרים יוצאים מהבקבוקים שבכיתה, ולתת לכל קבוצה תדר שנמוך מהצליל של הבקבוק הריק שלה. ייתכן ש-129 Hz נמוך מדי לבקבוק. לבדיקה: דף "משחק הבקבוקים" באפליקציה בונה סולם מהבקבוק הריק ולא מכוון לחמשת התדרים האלה.</div>
+  </section>
+
+  <!-- Closing -->
+  <section class="slide dark" data-title="סיום: ההודעה נשלחה">
+    <div class="signal" aria-hidden="true">
+      <svg viewBox="0 0 150 150">
+        <circle class="ring" cx="75" cy="75" r="70"/><circle class="ring r2" cx="75" cy="75" r="70"/><circle class="ring r3" cx="75" cy="75" r="70"/>
+        <circle cx="75" cy="75" r="10" fill="#1FB6A6"/>
+      </svg>
+    </div>
+    <span class="part-tag">סיום</span>
+    <h1>ההודעה נשלחה! 🛸</h1>
+    <p class="lead">היום ראינו שקול הוא גל. ראינו שלכל גל יש תדר ועוצמה, ושצלילים יכולים לצייר צורות. עכשיו נחכה לתשובה מהחלל...</p>
+    <div class="notes">שאלת סיכום לכיתה: מה הדבר הכי מפתיע שגיליתם היום על קול?</div>
   </section>
 
 </div>
