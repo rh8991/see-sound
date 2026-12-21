@@ -142,12 +142,22 @@ for (const goal of spec.goals) {
   const blockBottom = Math.max(cursor - G.actGap, gBox.y + G.goalH);
   y = blockBottom + G.blockGap;
 }
+// optional closing activity that sums up every goal: last row, fed straight from the trunk
+if (spec.summary) {
+  const a = spec.summary;
+  const b = { id: id(), kind: 'summary', x: X.act, y, w: X.goalRight - X.act, h: G.actH, label: actLabel(a), part: a.part };
+  boxes.push(b);
+  const m = y + G.actH / 2;
+  lines.push({ pts: [[X.trunk, m], [X.goalRight, m]], arrow: true, from: title, to: b, kind: 'trunk' });
+  trunkBottom = m;
+  y += G.actH + G.blockGap;
+}
 lines.unshift({ pts: [[X.trunk, trunkTop], [X.trunk, trunkBottom]], arrow: false });
 const HEIGHT = y - G.blockGap + G.pad + 4;
 
 // ── HTML (rendered to PNG) ────────────────────────────────────────────────
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const FONT = { title: 44, goal: 32, sub: 24, act: 22 };
+const FONT = { title: 44, goal: 32, sub: 24, act: 22, summary: 28 };
 const boxHtml = boxes.map((b) => {
   const bold = b.kind === 'title' ? 'font-weight:700;' : '';
   const tag = b.part ? `<span class="part">חלק ${esc(b.part)}</span>` : '';
@@ -165,8 +175,8 @@ const html = `<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-
   svg{position:absolute;inset:0}
   .box{position:absolute;box-sizing:border-box;border:2.5px solid #000;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px 18px;line-height:1.35}
   .box .t{direction:rtl;unicode-bidi:plaintext}
-  .box.act{padding-top:20px}
-  .part{position:absolute;top:3px;left:6px;font-size:13px;color:#555}
+  .box.act,.box.summary{padding-top:24px}
+  .part{position:absolute;top:3px;left:7px;font-size:17px;font-weight:700;color:#333}
 </style></head><body><div id="c">
 <svg width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}">
 <defs><marker id="ah" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#000"/></marker></defs>

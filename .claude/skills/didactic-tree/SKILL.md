@@ -52,6 +52,7 @@ A didactic tree shows why each activity in a lesson exists. The activity name is
 }
 ```
 
+- `summary` (optional, top level): one closing activity, such as `{ "type": "סיכום", "text": "...", "part": "9" }`. It is drawn as a wide box at the bottom, fed straight from the trunk, because it wraps up every goal. Put the plan's סיכום here rather than under one goal; tucked under a goal, readers miss it.
 - `type`: usually הדגמה, הסבר, התנסות or סיכום. Any label works.
 - `part`: optional.
 - `subgoals`: optional.
