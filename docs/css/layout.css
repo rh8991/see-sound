@@ -257,3 +257,171 @@ body.lab #samplesContainer {
   body.lab .lab-nav .spectro-fab-label,
   body.lab .lab-nav .songs-fab-label { font-size: 12px; letter-spacing: 0; }
 }
+
+/* ═══ SPECTROMETER TAB ═══════════════════════════════════════════════
+   While the tab is open (body.spectro-on) the display panel shows the
+   live spectrum instead of the wave. */
+body.lab .tabs-header { overflow-x: auto; scrollbar-width: none; }
+body.lab .tabs-header::-webkit-scrollbar { display: none; }
+@media (max-width: 599px) {
+  body.lab .tabs-header { gap: 2px; }
+  body.lab .tab-btn { flex: 1 1 auto; padding: 8px 6px; font-size: 0.92em; }
+}
+
+body.lab.spectro-on .waveform-canvas,
+body.lab.spectro-on .canvas-info,
+body.lab.spectro-on #nowPlayingBar { display: none !important; }
+
+.spectro-view[hidden], .spectro-calib[hidden] { display: none !important; }
+.spectro-view {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.spectro-readout {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 10px;
+  background: #f4f5fd;
+  border-radius: 10px;
+  border: 2px solid transparent;
+  transition: border-color .2s, background .2s;
+  flex: none;
+}
+.spectro-view.on-target .spectro-readout { border-color: #27ae60; background: #e9f8ef; }
+.spectro-main { display: flex; align-items: baseline; gap: 10px; flex: 1 1 auto; min-width: 0; flex-wrap: wrap; }
+.spectro-label { font-size: .8em; color: #5b6185; font-weight: 600; }
+.spectro-freq {
+  font-size: clamp(1.6em, 5vw, 2.6em);
+  font-weight: 800;
+  color: #c0392b;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
+  unicode-bidi: isolate;
+}
+.spectro-view.on-target .spectro-freq { color: #1e8449; }
+.spectro-note { font-size: .95em; color: #764ba2; font-weight: 700; }
+.spectro-level { display: flex; flex-direction: column; gap: 3px; width: clamp(70px, 18vw, 150px); flex: none; }
+.spectro-meter { height: 10px; border-radius: 6px; background: #e1e3f3; overflow: hidden; }
+.spectro-meter-fill { height: 100%; width: 0; background: linear-gradient(90deg, #27ae60, #f1c40f 70%, #e74c3c); transition: width .08s linear; }
+.spectro-icon-btn {
+  flex: none;
+  min-width: 44px; min-height: 44px;
+  border: none; border-radius: 10px;
+  background: #fff; color: #333;
+  font-size: 1.2em; cursor: pointer;
+  box-shadow: 0 1px 4px rgba(40,40,90,.15);
+}
+.spectro-canvas {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  display: block;
+  background: #fff;
+  border: 2px solid #ddd;
+  border-radius: 6px;
+}
+.spectro-view.frozen .spectro-canvas { border-color: #3498db; }
+.spectro-status { flex: none; font-size: .9em; color: #5b6185; text-align: center; min-height: 1.3em; }
+
+/* Taller display in portrait while the spectrometer is open */
+@media (orientation: portrait) {
+  body.lab.spectro-on .visualization-panel {
+    height: clamp(280px, 46vh, 640px);
+    height: clamp(280px, 46dvh, 640px);
+  }
+}
+
+/* Fullscreen fallback (browsers without the Fullscreen API) */
+.visualization-panel.spectro-full {
+  position: fixed !important;
+  inset: 0;
+  z-index: 1100;
+  height: auto !important;
+  border-radius: 0;
+}
+.visualization-panel:fullscreen { padding: 16px; background: #fff; }
+.visualization-panel:fullscreen .spectro-freq,
+.visualization-panel.spectro-full .spectro-freq { font-size: clamp(2.4em, 7vw, 4em); }
+
+/* Tab controls */
+.spectro-controls { display: flex; gap: 8px; margin-bottom: 12px; }
+.spectro-controls .btn {
+  flex: 1 1 0;
+  min-height: 56px;
+  border-radius: 14px;
+  font-size: 1.05em;
+  font-weight: 700;
+  margin: 0;
+}
+.spectro-start { background: linear-gradient(135deg, #667eea, #764ba2); color: #fff; border: none; }
+.spectro-start.listening { background: #e74c3c; }
+.spectro-freeze { background: #eef0fb; color: #333; border: 2px solid #d7dbf3; }
+.spectro-freeze:disabled, .spectro-small:disabled { opacity: .5; cursor: default; }
+.spectro-group { margin-bottom: 14px; }
+.spectro-group-title { display: block; font-weight: 700; font-size: .92em; color: #333; margin-bottom: 6px; }
+.spectro-row { display: flex; align-items: center; gap: 8px; }
+.spectro-row .spectro-group-title { flex: 1 1 auto; margin: 0; }
+.spectro-seg { display: flex; border: 2px solid #d7dbf3; border-radius: 12px; overflow: hidden; }
+.spectro-seg-btn {
+  flex: 1 1 0;
+  min-height: 46px;
+  border: none;
+  background: #fff;
+  color: #444;
+  font: inherit;
+  font-size: .92em;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 6px;
+}
+.spectro-seg-btn + .spectro-seg-btn { border-inline-start: 2px solid #d7dbf3; }
+.spectro-seg-btn.active { background: #667eea; color: #fff; }
+.spectro-hint { font-size: .84em; color: #5b6185; margin: 6px 0 0; line-height: 1.4; }
+.spectro-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.spectro-chip {
+  min-height: 44px; min-width: 58px;
+  padding: 4px 12px;
+  border-radius: 22px;
+  border: 2px solid #c9e9d5;
+  background: #fff;
+  color: #1e8449;
+  font: inherit; font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.spectro-chip.active { background: #27ae60; border-color: #27ae60; color: #fff; }
+.spectro-small {
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 2px solid #d7dbf3;
+  background: #fff;
+  color: #333;
+  font-weight: 700;
+  margin: 0;
+}
+.spectro-calib { width: 100%; }
+.spectro-history { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
+.spectro-history li {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #f6f7fd;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.spectro-history li:first-child:not(.spectro-empty) { background: #fdeceb; }
+.spectro-history small { color: #5b6185; font-weight: 500; }
+.spectro-history .spectro-empty { background: none; color: #999; font-weight: 500; text-align: center; }
+body.lab .tabs-header { flex-wrap: wrap; overflow: visible; }
+body.lab .tab-btn { flex: 1 1 auto; }
+@media (orientation: landscape) and (max-height: 500px) {
+  .spectro-readout { padding: 2px 8px; gap: 8px; }
+  .spectro-main .spectro-label, .spectro-level .spectro-label { display: none; }
+  .spectro-freq { font-size: 1.5em; }
+  .spectro-icon-btn { min-width: 38px; min-height: 38px; }
+  .spectro-status { font-size: .8em; min-height: 0; }
+}

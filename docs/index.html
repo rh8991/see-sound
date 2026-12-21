@@ -231,6 +231,23 @@
               >
             </div>
           </div>
+          <!-- Spectrometer view: replaces the wave while the spectrometer tab is open -->
+          <div id="spectroView" class="spectro-view" hidden>
+            <div class="spectro-readout" aria-live="polite">
+              <div class="spectro-main">
+                <span class="spectro-label">התדר החזק</span>
+                <span id="spectroFreq" class="spectro-freq" dir="ltr">— Hz</span>
+                <span id="spectroNote" class="spectro-note"></span>
+              </div>
+              <div class="spectro-level" title="עוצמה יחסית">
+                <span class="spectro-label">עוצמה</span>
+                <div class="spectro-meter"><div id="spectroMeterFill" class="spectro-meter-fill"></div></div>
+              </div>
+              <button id="spectroFullBtn" class="spectro-icon-btn" title="מסך מלא" aria-label="מסך מלא">⛶</button>
+            </div>
+            <canvas id="spectroCanvas" class="spectro-canvas"></canvas>
+            <div id="spectroStatus" class="spectro-status">לחצו "התחל האזנה" ואשרו גישה למיקרופון</div>
+          </div>
           <div id="nowPlayingBar" class="now-playing-bar" style="display: none">
             <span id="nowPlayingBarTitle" class="now-playing-title"></span>
             <div class="now-playing-controls">
@@ -246,6 +263,7 @@
           <div class="tabs-header">
             <button class="tab-btn active" data-tab="notes">🎹 תווים</button>
             <button class="tab-btn" data-tab="custom">⚙️ התאמה</button>
+            <button class="tab-btn" data-tab="spectro">📊 ספקטרומטר</button>
             <button class="tab-btn" data-tab="bluetooth">📡 בלוטוס</button>
           </div>
 
@@ -299,6 +317,56 @@
               <button id="addToSuperBtn" class="btn btn-add-super">
                 ⊕ הוסף לסופרפוזיציה
               </button>
+            </div>
+
+            <!-- Spectrometer Tab -->
+            <div class="tab-pane" id="spectro-tab">
+              <div class="spectro-controls">
+                <button id="spectroStartBtn" class="btn spectro-start">🎤 התחל האזנה</button>
+                <button id="spectroFreezeBtn" class="btn spectro-freeze" disabled>⏸ הקפאה</button>
+              </div>
+
+              <div class="spectro-group">
+                <span class="spectro-group-title">מצב מדידה</span>
+                <div class="spectro-seg" role="group" aria-label="מצב מדידה">
+                  <button class="spectro-seg-btn active" data-mode="live">רציף</button>
+                  <button class="spectro-seg-btn" data-mode="strike">מכה / צליל קצר</button>
+                </div>
+                <p id="spectroModeHint" class="spectro-hint">רציף: מראה כל הזמן את התדרים שהמיקרופון שומע. מתאים לשירה, שריקה, ציפורים ורעשי סביבה.</p>
+              </div>
+
+              <div class="spectro-group">
+                <span class="spectro-group-title">טווח הגרף</span>
+                <div class="spectro-seg" role="group" aria-label="טווח הגרף">
+                  <button class="spectro-seg-btn" data-range="2000">עד 2,000</button>
+                  <button class="spectro-seg-btn active" data-range="5000">עד 5,000</button>
+                  <button class="spectro-seg-btn" data-range="10000">עד 10,000</button>
+                </div>
+              </div>
+
+              <div class="spectro-group">
+                <span class="spectro-group-title">תדר יעד (קו ירוק, ±3%)</span>
+                <div class="spectro-chips" id="spectroTargets">
+                  <button class="spectro-chip active" data-target="0">ללא</button>
+                  <button class="spectro-chip" data-target="129">129</button>
+                  <button class="spectro-chip" data-target="645">645</button>
+                  <button class="spectro-chip" data-target="1335">1335</button>
+                  <button class="spectro-chip" data-target="1636">1636</button>
+                  <button class="spectro-chip" data-target="2304">2304</button>
+                </div>
+                <p class="spectro-hint">חמשת התדרים של התשדיר מהחייזרים (חלק 9).</p>
+              </div>
+
+              <div class="spectro-group">
+                <div class="spectro-row">
+                  <span class="spectro-group-title">מדידות שנשמרו</span>
+                  <button id="spectroSaveBtn" class="btn spectro-small" disabled>📌 שמור מדידה</button>
+                  <button id="spectroClearHist" class="spectro-icon-btn" title="נקה רשימה" aria-label="נקה רשימה">🗑️</button>
+                </div>
+                <ol id="spectroHistory" class="spectro-history"><li class="spectro-empty">עוד אין מדידות</li></ol>
+              </div>
+
+              <button id="spectroCalibBtn" class="btn spectro-small spectro-calib" disabled>🤫 כיול רעש רקע (2 שניות שקט)</button>
             </div>
 
             <!-- Bluetooth Tab -->
@@ -437,5 +505,7 @@
     <script src="js/bluetooth-engine.js"></script>
     <script src="js/api.js"></script>
     <script src="js/app.js"></script>
+    <script src="js/spectrum-engine.js"></script>
+    <script src="js/spectro-tab.js"></script>
   </body>
 </html>
