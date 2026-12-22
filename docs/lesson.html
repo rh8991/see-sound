@@ -144,6 +144,11 @@
     background:#0b1530; box-shadow:0 10px 30px rgba(19,35,71,.25);
   }
   .frame-wrap{ display:flex; flex-direction:column; gap:1vh; }
+  .questions.compact li{ font-size:clamp(16px,1.6vw,26px); }
+  .photo{ margin:0; background:#000; border-radius:16px; overflow:hidden; box-shadow:0 10px 30px rgba(19,35,71,.25); }
+  .photo img{ display:block; width:100%; max-height:48vh; object-fit:contain; }
+  .photo figcaption{ background:var(--navy); color:#fff; padding:1.2vh 1.2vw; font-size:clamp(14px,1.25vw,20px); line-height:1.45; }
+  .photo figcaption b{ display:block; font-family:'Rubik',sans-serif; color:var(--amber); font-size:1.1em; margin-bottom:.2em; }
   .frame-note{ font-size:clamp(14px,1.1vw,18px); color:#5C6680; }
 
   .qr{
@@ -582,13 +587,19 @@
   <section class="slide" data-title="חלק 4: שאלות לכיתה">
     <span class="part-tag">חלק 4 · שאלות לכיתה</span>
     <h2>מה ראינו?</h2>
-    <ul class="questions">
-      <li>מה יקרה אם תדברו ליד קיר? האם הקיר עוצר את הקול?</li>
-      <li>איך המרחק משפיע על העוצמה שבה שומעים את הקול?</li>
-      <li>למה קול לא יכול לעבור בין כוכבים, וגלי רדיו כן? למה צריך טלסקופ כדי לקלוט את התשדיר?</li>
-      <li>אם כל נקודה רק עולה ויורדת, מה בעצם זז קדימה?</li>
-    </ul>
-    <div class="notes">קול צריך חומר (אוויר, מים, קיר) כדי לעבור. בחלל אין אוויר, ולכן התשדיר הגיע כגל רדיו. את השאלה האחרונה שואלים אם השתמשתם בסימולטורים. מה שזז קדימה הוא האנרגיה, לא המים.</div>
+    <div class="split text-wide">
+      <ul class="questions compact">
+        <li>מה יקרה אם תדברו ליד קיר? האם הקיר עוצר את הקול?</li>
+        <li>איך המרחק משפיע על העוצמה שבה שומעים את הקול?</li>
+        <li>למה קול לא יכול לעבור בין כוכבים, וגלי רדיו כן? למה צריך טלסקופ כדי לקלוט את התשדיר?</li>
+        <li>אם כל נקודה רק עולה ויורדת, מה בעצם זז קדימה?</li>
+      </ul>
+      <figure class="photo">
+        <img src="assets/images/dolphin-sonar.jpg" alt="דמות של אדם מתחת למים, כפי שדולפין &quot;רואה&quot; אותו בעזרת קול">
+        <figcaption><b>כך דולפין "רואה" בעזרת קול</b>הדולפין משמיע נקישות. הקול פוגע באדם וחוזר כהד, ומההד הדולפין בונה תמונה. זו סימולציה ממוחשבת של התמונה הזו.</figcaption>
+      </figure>
+    </div>
+    <div class="notes">קול צריך חומר (אוויר, מים, קיר) כדי לעבור. בחלל אין אוויר, ולכן התשדיר הגיע כגל רדיו. את השאלה האחרונה שואלים אם השתמשתם בסימולטורים. מה שזז קדימה הוא האנרגיה, לא המים. התמונה: הקיר מחזיר את הקול כהד, ודולפינים משתמשים בזה כדי "לראות". זה נקרא סונר או איתור הד. שואלים: "איך דולפין יכול לראות בלי אור?"</div>
   </section>
 
   <!-- Part 5 · singing bowl -->
