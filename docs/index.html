@@ -30,12 +30,13 @@
     <title>לראות את הקול</title>
     <link rel="icon" type="image/png" href="assets/images/technoda_logo.png" />
     <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/layout.css" />
     <link
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=gamepad_circle_up,graphic_eq,music_note,music_note_2,play_circle"
     />
   </head>
-  <body>
+  <body class="lab">
     <div class="app-container">
       <!-- Header -->
       <header class="app-header">
@@ -206,6 +207,7 @@
             <button id="prevBtn" class="nav-btn prev-btn">→ הקודם</button>
             <button id="nextBtn" class="nav-btn next-btn">הבא ←</button>
           </div>
+          <a class="tour-admin-link" href="manager.html">🔐 פאנל מנהל</a>
         </div>
       </div>
 
@@ -229,6 +231,23 @@
               >
             </div>
           </div>
+          <!-- Spectrometer view: replaces the wave while the spectrometer tab is open -->
+          <div id="spectroView" class="spectro-view" hidden>
+            <div class="spectro-readout" aria-live="polite">
+              <div class="spectro-main">
+                <span class="spectro-label">התדר החזק</span>
+                <span id="spectroFreq" class="spectro-freq" dir="ltr">— Hz</span>
+                <span id="spectroNote" class="spectro-note"></span>
+              </div>
+              <div class="spectro-level" title="עוצמה יחסית">
+                <span class="spectro-label">עוצמה</span>
+                <div class="spectro-meter"><div id="spectroMeterFill" class="spectro-meter-fill"></div></div>
+              </div>
+              <button id="spectroFullBtn" class="spectro-icon-btn" title="מסך מלא" aria-label="מסך מלא">⛶</button>
+            </div>
+            <canvas id="spectroCanvas" class="spectro-canvas"></canvas>
+            <div id="spectroStatus" class="spectro-status">לחצו "התחל האזנה" ואשרו גישה למיקרופון</div>
+          </div>
           <div id="nowPlayingBar" class="now-playing-bar" style="display: none">
             <span id="nowPlayingBarTitle" class="now-playing-title"></span>
             <div class="now-playing-controls">
@@ -244,6 +263,7 @@
           <div class="tabs-header">
             <button class="tab-btn active" data-tab="notes">🎹 תווים</button>
             <button class="tab-btn" data-tab="custom">⚙️ התאמה</button>
+            <button class="tab-btn" data-tab="spectro">📊 ספקטרומטר</button>
             <button class="tab-btn" data-tab="bluetooth">📡 בלוטוס</button>
           </div>
 
@@ -297,6 +317,56 @@
               <button id="addToSuperBtn" class="btn btn-add-super">
                 ⊕ הוסף לסופרפוזיציה
               </button>
+            </div>
+
+            <!-- Spectrometer Tab -->
+            <div class="tab-pane" id="spectro-tab">
+              <div class="spectro-controls">
+                <button id="spectroStartBtn" class="btn spectro-start">🎤 התחל האזנה</button>
+                <button id="spectroFreezeBtn" class="btn spectro-freeze" disabled>⏸ הקפאה</button>
+              </div>
+
+              <div class="spectro-group">
+                <span class="spectro-group-title">מצב מדידה</span>
+                <div class="spectro-seg" role="group" aria-label="מצב מדידה">
+                  <button class="spectro-seg-btn active" data-mode="live">רציף</button>
+                  <button class="spectro-seg-btn" data-mode="strike">מכה / צליל קצר</button>
+                </div>
+                <p id="spectroModeHint" class="spectro-hint">רציף: מראה כל הזמן את התדרים שהמיקרופון שומע. מתאים לשירה, שריקה, ציפורים ורעשי סביבה.</p>
+              </div>
+
+              <div class="spectro-group">
+                <span class="spectro-group-title">טווח הגרף</span>
+                <div class="spectro-seg" role="group" aria-label="טווח הגרף">
+                  <button class="spectro-seg-btn" data-range="2000">עד 2,000</button>
+                  <button class="spectro-seg-btn active" data-range="5000">עד 5,000</button>
+                  <button class="spectro-seg-btn" data-range="10000">עד 10,000</button>
+                </div>
+              </div>
+
+              <div class="spectro-group">
+                <span class="spectro-group-title">תדר יעד (קו ירוק, ±3%)</span>
+                <div class="spectro-chips" id="spectroTargets">
+                  <button class="spectro-chip active" data-target="0">ללא</button>
+                  <button class="spectro-chip" data-target="129">129</button>
+                  <button class="spectro-chip" data-target="645">645</button>
+                  <button class="spectro-chip" data-target="1335">1335</button>
+                  <button class="spectro-chip" data-target="1636">1636</button>
+                  <button class="spectro-chip" data-target="2304">2304</button>
+                </div>
+                <p class="spectro-hint">חמשת התדרים של התשדיר מהחייזרים (חלק 9).</p>
+              </div>
+
+              <div class="spectro-group">
+                <div class="spectro-row">
+                  <span class="spectro-group-title">מדידות שנשמרו</span>
+                  <button id="spectroSaveBtn" class="btn spectro-small" disabled>📌 שמור מדידה</button>
+                  <button id="spectroClearHist" class="spectro-icon-btn" title="נקה רשימה" aria-label="נקה רשימה">🗑️</button>
+                </div>
+                <ol id="spectroHistory" class="spectro-history"><li class="spectro-empty">עוד אין מדידות</li></ol>
+              </div>
+
+              <button id="spectroCalibBtn" class="btn spectro-small spectro-calib" disabled>🤫 כיול רעש רקע (2 שניות שקט)</button>
             </div>
 
             <!-- Bluetooth Tab -->
@@ -376,39 +446,39 @@
             <span id="volumeDisplay" class="freq-display">30%</span>
           </div>
 
-          <!-- Control Buttons -->
-          <div class="control-buttons">
-            <!--<span class="material-symbols-outlined"> play_circle </span>-->
-            <button id="playCustomBtn" class="btn btn-play">▶️ השמע</button>
-            <button id="stopBtn" class="btn btn-stop">⏸️ השהה</button>
-            <button id="clearBtn" class="btn btn-clear">🗑️ נקה</button>
-          </div>
         </div>
       </div>
 
-      <!-- Floating buttons: fixed on desktop, a bottom bar on tablets -->
-      <nav class="fab-bar">
-      <!-- Simon Game FAB -->
-      <a href="simon.html" class="simon-fab" title="עבור למשחק סיימון">
-        <span class="material-symbols-outlined simon-fab-icon"
-          >gamepad_circle_up</span
-        >
-        <span class="simon-fab-label">סיימון</span>
-      </a>
+      <!-- Bottom bar: playback controls + the other activities -->
+      <nav class="lab-bar" aria-label="פעולות">
+        <div class="control-buttons lab-transport">
+          <button id="playCustomBtn" class="btn btn-play"><span class="bar-ico" aria-hidden="true">▶️</span><span class="bar-lbl">השמע</span></button>
+          <button id="stopBtn" class="btn btn-stop"><span class="bar-ico" aria-hidden="true">⏸️</span><span class="bar-lbl">השהה</span></button>
+          <button id="clearBtn" class="btn btn-clear"><span class="bar-ico" aria-hidden="true">🗑️</span><span class="bar-lbl">נקה</span></button>
+        </div>
+        <div class="lab-nav">
+        <!-- Simon Game FAB -->
+        <a href="simon.html" class="simon-fab" title="עבור למשחק סיימון">
+          <span class="material-symbols-outlined simon-fab-icon"
+            >gamepad_circle_up</span
+          >
+          <span class="simon-fab-label">סיימון</span>
+        </a>
 
-      <!-- Spectrometer FAB -->
-      <a href="spectrum.html" class="spectro-fab" title="משחק הבקבוקים המוזיקליים">
-        <span class="material-symbols-outlined spectro-fab-icon">graphic_eq</span>
-        <span class="spectro-fab-label">משחק הבקבוקים</span>
-      </a>
+        <!-- Spectrometer FAB -->
+        <a href="spectrum.html" class="spectro-fab" title="משחק הבקבוקים המוזיקליים">
+          <span class="material-symbols-outlined spectro-fab-icon">graphic_eq</span>
+          <span class="spectro-fab-label">בקבוקים</span>
+        </a>
 
-      <!-- Songs FAB -->
-      <button id="songsFabBtn" class="songs-fab" title="השמע שיר">
-        <span class="material-symbols-outlined songs-fab-icon"
-          >music_note_2</span
-        >
-        <span class="songs-fab-label">שירים</span>
-      </button>
+        <!-- Songs FAB -->
+        <button id="songsFabBtn" class="songs-fab" title="השמע שיר">
+          <span class="material-symbols-outlined songs-fab-icon"
+            >music_note_2</span
+          >
+          <span class="songs-fab-label">שירים</span>
+        </button>
+        </div>
       </nav>
 
       <!-- Songs Modal -->
@@ -435,5 +505,7 @@
     <script src="js/bluetooth-engine.js"></script>
     <script src="js/api.js"></script>
     <script src="js/app.js"></script>
+    <script src="js/spectrum-engine.js"></script>
+    <script src="js/spectro-tab.js"></script>
   </body>
 </html>

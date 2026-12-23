@@ -1,0 +1,427 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   Lab layout for phones and tablets (Galaxy Tab S6 Lite), both orientations.
+   Loaded after style.css; every rule is scoped to body.lab so it wins over
+   the older breakpoints there without touching them.
+
+   Portrait  : header → wave (sticky) → controls; the page scrolls.
+   Landscape : wave | controls side by side, one screen high; only the
+               controls column scrolls.
+   Always    : a fixed bottom bar with play / pause / clear and the links to
+               Simon, the bottles game and songs.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+body.lab {
+  --bar-h: 76px;
+  --bar-bg: #ffffff;
+  --ink-soft: #5b6185;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* ── Header: compact everywhere ─────────────────────────────────────── */
+body.lab .app-header { padding: 8px 14px; }
+body.lab .header-top { gap: 10px; }
+body.lab .header-top .logo { height: 44px; width: auto; }
+body.lab .header-top h1 { font-size: clamp(1.25em, 3.2vw, 1.8em); margin: 0; }
+body.lab .info-btn { width: 44px; height: 44px; min-width: 44px; font-size: 1.3em; }
+body.lab .subtitle { margin-top: 2px; font-size: 0.9em; }
+
+/* ── Bottom bar ─────────────────────────────────────────────────────── */
+body.lab .lab-bar {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 120;               /* under the songs panel (150) and modals (1000) */
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+  background: var(--bar-bg);
+  border-top: 2px solid #e4e6f6;
+  box-shadow: 0 -6px 20px rgba(40, 40, 90, 0.12);
+}
+body.lab .lab-transport {
+  display: flex;
+  gap: 8px;
+  flex: 1 1 auto;
+  margin: 0;
+  flex-wrap: nowrap;
+}
+body.lab .lab-nav { display: flex; gap: 8px; flex: 0 0 auto; }
+
+body.lab .lab-transport .btn,
+body.lab .lab-nav > a,
+body.lab .lab-nav > button {
+  position: static;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 56px;
+  min-width: 0;
+  margin: 0;
+  padding: 0 16px;
+  border-radius: 14px;
+  font-size: 1.05em;
+  font-weight: 700;
+  line-height: 1.1;
+  box-shadow: none;
+  transform: none;
+  white-space: nowrap;
+}
+body.lab .lab-transport .btn { flex: 1 1 0; }
+body.lab .lab-nav > a:hover,
+body.lab .lab-nav > button:hover { transform: none; }
+body.lab .bar-ico { font-size: 1.15em; line-height: 1; }
+body.lab .lab-nav .material-symbols-outlined { font-size: 1.7em; line-height: 1; }
+body.lab .lab-nav .simon-fab-label,
+body.lab .lab-nav .spectro-fab-label,
+body.lab .lab-nav .songs-fab-label { font-size: 1em; }
+
+/* Admin link now lives in the ℹ tour window */
+body.lab .tour-admin-link {
+  display: block;
+  margin-top: 14px;
+  text-align: center;
+  font-size: 0.9em;
+  color: #667eea;
+  font-weight: 600;
+  text-decoration: none;
+}
+body.lab .app-footer { display: none; }
+
+/* ── Controls: touch-friendly sizes ─────────────────────────────────── */
+body.lab .tab-btn { min-height: 46px; padding: 8px 12px; font-size: 1em; }
+body.lab .category-btn { min-height: 46px; }
+body.lab .sample-btn {
+  white-space: pre-line;      /* note name on one line, Hz on the next */
+  unicode-bidi: plaintext;    /* "261.63 Hz" reads left-to-right on its own line */
+  min-height: 64px;
+  font-size: 1em;
+  line-height: 1.3;
+}
+body.lab .frequency-slider { height: 8px; margin: 14px 0; }
+body.lab .frequency-slider::-webkit-slider-thumb { width: 28px; height: 28px; }
+body.lab .frequency-slider::-moz-range-thumb { width: 28px; height: 28px; }
+body.lab .super-clear-btn { min-width: 44px; min-height: 44px; }
+
+/* The controls never scroll inside themselves; the page (portrait) or the
+   controls column (landscape) does the scrolling. */
+body.lab .tabs-content,
+body.lab .tab-pane,
+body.lab .samples-grid,
+body.lab #samplesContainer {
+  overflow: visible;
+  flex: none;
+  max-height: none;
+}
+
+/* ═══ PORTRAIT ══════════════════════════════════════════════════════ */
+@media (orientation: portrait) {
+  body.lab .app-container {
+    height: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow: visible;
+    padding-bottom: calc(var(--bar-h) + 16px + env(safe-area-inset-bottom));
+  }
+  body.lab .dual-layout {
+    flex: none;
+    flex-direction: column;
+    overflow: visible;
+    padding: 10px;
+    gap: 10px;
+    height: auto;
+  }
+  /* The wave stays on screen while the controls scroll under it */
+  body.lab .visualization-panel {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    flex: none;
+    height: clamp(190px, 30vh, 460px);
+    height: clamp(190px, 30dvh, 460px);
+    min-height: 0;
+    max-height: none;
+    padding: 8px 10px;
+    box-shadow: 0 6px 16px rgba(40, 40, 90, 0.12);
+  }
+  body.lab .visualization-panel h2 { display: none; }
+  body.lab .waveform-canvas { margin-bottom: 6px; }
+  body.lab .canvas-info { padding: 4px 8px; }
+  body.lab .controls-panel {
+    flex: none;
+    width: auto;
+    max-width: none;
+    height: auto;
+    max-height: none;
+    overflow: visible;
+    padding: 10px 12px 14px;
+  }
+  body.lab .samples-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+}
+
+/* Tablet portrait (S6 Lite: ~800 px wide) */
+@media (orientation: portrait) and (min-width: 600px) {
+  body.lab .visualization-panel {
+    height: clamp(260px, 34vh, 520px);
+    height: clamp(260px, 34dvh, 520px);
+  }
+  body.lab .visualization-panel h2 { display: block; font-size: 1.05em; margin-bottom: 6px; }
+  body.lab .samples-grid { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  body.lab .sample-btn { min-height: 72px; font-size: 1.1em; }
+}
+
+/* ═══ LANDSCAPE ═════════════════════════════════════════════════════ */
+@media (orientation: landscape) {
+  body.lab .app-container {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+    padding-bottom: 0;
+  }
+  body.lab .dual-layout {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: auto;
+    flex-direction: row;
+    overflow: hidden;
+    padding: 10px;
+    gap: 10px;
+    margin-bottom: calc(var(--bar-h) + env(safe-area-inset-bottom));
+  }
+  body.lab .visualization-panel {
+    position: relative;
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+  }
+  body.lab .controls-panel {
+    flex: 0 0 clamp(300px, 38vw, 480px);
+    width: auto;
+    max-width: none;
+    height: auto;
+    max-height: none;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  body.lab .samples-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+}
+
+/* Phones on their side: every pixel of height counts */
+@media (orientation: landscape) and (max-height: 500px) {
+  body.lab { --bar-h: 60px; }
+  body.lab .app-header { padding: 4px 12px; }
+  body.lab .subtitle { display: none; }
+  body.lab .header-top .logo { height: 30px; }
+  body.lab .header-top h1 { font-size: 1.15em; }
+  body.lab .info-btn { width: 40px; height: 40px; min-width: 40px; font-size: 1.1em; }
+  body.lab .dual-layout { padding: 6px; gap: 6px; }
+  body.lab .visualization-panel { padding: 6px 8px; }
+  body.lab .visualization-panel h2 { display: none; }
+  body.lab .canvas-info { padding: 3px 8px; font-size: 0.85em; }
+  body.lab .waveform-canvas { margin-bottom: 4px; }
+  body.lab .lab-bar { padding: 5px 10px calc(5px + env(safe-area-inset-bottom)); gap: 8px; }
+  body.lab .lab-transport .btn,
+  body.lab .lab-nav > a,
+  body.lab .lab-nav > button { min-height: 46px; padding: 0 12px; font-size: 0.95em; }
+  body.lab .sample-btn { min-height: 54px; }
+}
+
+/* ═══ PHONES (narrow): bar becomes a 6-item icon + label strip ══════ */
+@media (max-width: 599px) {
+  body.lab { --bar-h: 72px; }
+  body.lab .subtitle { display: none; }
+  body.lab .header-top .logo { height: 34px; }
+  body.lab .lab-bar { gap: 4px; padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); }
+  body.lab .lab-transport,
+  body.lab .lab-nav { flex: 3 1 0; gap: 4px; }
+  body.lab .lab-transport .btn,
+  body.lab .lab-nav > a,
+  body.lab .lab-nav > button {
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 2px;
+    min-height: 56px;
+    padding: 4px 2px;
+    font-size: 12px;
+    border-radius: 12px;
+  }
+  body.lab .bar-ico { font-size: 20px; }
+  body.lab .lab-nav .material-symbols-outlined { font-size: 24px; }
+  body.lab .lab-nav .simon-fab-label,
+  body.lab .lab-nav .spectro-fab-label,
+  body.lab .lab-nav .songs-fab-label { font-size: 12px; letter-spacing: 0; }
+}
+
+/* ═══ SPECTROMETER TAB ═══════════════════════════════════════════════
+   While the tab is open (body.spectro-on) the display panel shows the
+   live spectrum instead of the wave. */
+body.lab .tabs-header { overflow-x: auto; scrollbar-width: none; }
+body.lab .tabs-header::-webkit-scrollbar { display: none; }
+@media (max-width: 599px) {
+  body.lab .tabs-header { gap: 2px; }
+  body.lab .tab-btn { flex: 1 1 auto; padding: 8px 6px; font-size: 0.92em; }
+}
+
+body.lab.spectro-on .waveform-canvas,
+body.lab.spectro-on .canvas-info,
+body.lab.spectro-on #nowPlayingBar { display: none !important; }
+
+.spectro-view[hidden], .spectro-calib[hidden] { display: none !important; }
+.spectro-view {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.spectro-readout {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 10px;
+  background: #f4f5fd;
+  border-radius: 10px;
+  border: 2px solid transparent;
+  transition: border-color .2s, background .2s;
+  flex: none;
+}
+.spectro-view.on-target .spectro-readout { border-color: #27ae60; background: #e9f8ef; }
+.spectro-main { display: flex; align-items: baseline; gap: 10px; flex: 1 1 auto; min-width: 0; flex-wrap: wrap; }
+.spectro-label { font-size: .8em; color: #5b6185; font-weight: 600; }
+.spectro-freq {
+  font-size: clamp(1.6em, 5vw, 2.6em);
+  font-weight: 800;
+  color: #c0392b;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
+  unicode-bidi: isolate;
+}
+.spectro-view.on-target .spectro-freq { color: #1e8449; }
+.spectro-note { font-size: .95em; color: #764ba2; font-weight: 700; }
+.spectro-level { display: flex; flex-direction: column; gap: 3px; width: clamp(70px, 18vw, 150px); flex: none; }
+.spectro-meter { height: 10px; border-radius: 6px; background: #e1e3f3; overflow: hidden; }
+.spectro-meter-fill { height: 100%; width: 0; background: linear-gradient(90deg, #27ae60, #f1c40f 70%, #e74c3c); transition: width .08s linear; }
+.spectro-icon-btn {
+  flex: none;
+  min-width: 44px; min-height: 44px;
+  border: none; border-radius: 10px;
+  background: #fff; color: #333;
+  font-size: 1.2em; cursor: pointer;
+  box-shadow: 0 1px 4px rgba(40,40,90,.15);
+}
+.spectro-canvas {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  display: block;
+  background: #fff;
+  border: 2px solid #ddd;
+  border-radius: 6px;
+}
+.spectro-view.frozen .spectro-canvas { border-color: #3498db; }
+.spectro-status { flex: none; font-size: .9em; color: #5b6185; text-align: center; min-height: 1.3em; }
+
+/* Taller display in portrait while the spectrometer is open */
+@media (orientation: portrait) {
+  body.lab.spectro-on .visualization-panel {
+    height: clamp(280px, 46vh, 640px);
+    height: clamp(280px, 46dvh, 640px);
+  }
+}
+
+/* Fullscreen fallback (browsers without the Fullscreen API) */
+.visualization-panel.spectro-full {
+  position: fixed !important;
+  inset: 0;
+  z-index: 1100;
+  height: auto !important;
+  border-radius: 0;
+}
+.visualization-panel:fullscreen { padding: 16px; background: #fff; }
+.visualization-panel:fullscreen .spectro-freq,
+.visualization-panel.spectro-full .spectro-freq { font-size: clamp(2.4em, 7vw, 4em); }
+
+/* Tab controls */
+.spectro-controls { display: flex; gap: 8px; margin-bottom: 12px; }
+.spectro-controls .btn {
+  flex: 1 1 0;
+  min-height: 56px;
+  border-radius: 14px;
+  font-size: 1.05em;
+  font-weight: 700;
+  margin: 0;
+}
+.spectro-start { background: linear-gradient(135deg, #667eea, #764ba2); color: #fff; border: none; }
+.spectro-start.listening { background: #e74c3c; }
+.spectro-freeze { background: #eef0fb; color: #333; border: 2px solid #d7dbf3; }
+.spectro-freeze:disabled, .spectro-small:disabled { opacity: .5; cursor: default; }
+.spectro-group { margin-bottom: 14px; }
+.spectro-group-title { display: block; font-weight: 700; font-size: .92em; color: #333; margin-bottom: 6px; }
+.spectro-row { display: flex; align-items: center; gap: 8px; }
+.spectro-row .spectro-group-title { flex: 1 1 auto; margin: 0; }
+.spectro-seg { display: flex; border: 2px solid #d7dbf3; border-radius: 12px; overflow: hidden; }
+.spectro-seg-btn {
+  flex: 1 1 0;
+  min-height: 46px;
+  border: none;
+  background: #fff;
+  color: #444;
+  font: inherit;
+  font-size: .92em;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 6px;
+}
+.spectro-seg-btn + .spectro-seg-btn { border-inline-start: 2px solid #d7dbf3; }
+.spectro-seg-btn.active { background: #667eea; color: #fff; }
+.spectro-hint { font-size: .84em; color: #5b6185; margin: 6px 0 0; line-height: 1.4; }
+.spectro-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.spectro-chip {
+  min-height: 44px; min-width: 58px;
+  padding: 4px 12px;
+  border-radius: 22px;
+  border: 2px solid #c9e9d5;
+  background: #fff;
+  color: #1e8449;
+  font: inherit; font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.spectro-chip.active { background: #27ae60; border-color: #27ae60; color: #fff; }
+.spectro-small {
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 2px solid #d7dbf3;
+  background: #fff;
+  color: #333;
+  font-weight: 700;
+  margin: 0;
+}
+.spectro-calib { width: 100%; }
+.spectro-history { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
+.spectro-history li {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #f6f7fd;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.spectro-history li:first-child:not(.spectro-empty) { background: #fdeceb; }
+.spectro-history small { color: #5b6185; font-weight: 500; }
+.spectro-history .spectro-empty { background: none; color: #999; font-weight: 500; text-align: center; }
+body.lab .tabs-header { flex-wrap: wrap; overflow: visible; }
+body.lab .tab-btn { flex: 1 1 auto; }
+@media (orientation: landscape) and (max-height: 500px) {
+  .spectro-readout { padding: 2px 8px; gap: 8px; }
+  .spectro-main .spectro-label, .spectro-level .spectro-label { display: none; }
+  .spectro-freq { font-size: 1.5em; }
+  .spectro-icon-btn { min-width: 38px; min-height: 38px; }
+  .spectro-status { font-size: .8em; min-height: 0; }
+}

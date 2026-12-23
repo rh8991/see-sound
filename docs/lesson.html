@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>לראות את הקול – מצגת מדריך</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#132347; --navy-2:#1C3263;
+    --amber:#FFC93C; --amber-dark:#9C6A00;
+    --teal:#1FB6A6; --teal-dark:#0E6E63;
+    --coral:#FF6B5B; --coral-dark:#A93526;
+    --ink:#152238; --paper:#FBF9F3; --card:#FFFFFF; --line:#E4E0D3;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0; overflow:hidden;
+    background:var(--paper); color:var(--ink);
+    font-family:'Heebo',sans-serif; line-height:1.55;
+  }
+  h1,h2,h3,.eyebrow,.part-tag{ font-family:'Rubik',sans-serif; }
+
+  /* ── Slides ─────────────────────────────────────────── */
+  .deck{ position:fixed; inset:0 0 64px 0; }
+  .slide{
+    position:absolute; inset:0;
+    display:flex; flex-direction:column; justify-content:safe center;
+    padding:4vh 6vw;
+    opacity:0; visibility:hidden; transform:translateX(-24px);
+    transition:opacity .35s ease, transform .35s ease, visibility 0s linear .35s;
+    overflow-y:auto;
+  }
+  .slide.active{ opacity:1; visibility:visible; transform:none; transition-delay:0s; }
+  @media (prefers-reduced-motion: reduce){ .slide{ transition:none; transform:none; } }
+
+  .slide.dark{ background:var(--navy); color:#fff; }
+  .part-tag{
+    display:inline-block; align-self:flex-start;
+    background:var(--amber); color:var(--navy);
+    font-weight:800; font-size:clamp(14px,1.4vw,20px);
+    padding:4px 16px; border-radius:999px; margin-bottom:1.2vh;
+  }
+  .slide.dark .part-tag{ background:var(--amber); }
+  .slide h1{ font-size:clamp(34px,5.4vw,78px); margin:0 0 2vh; line-height:1.1; font-weight:800; }
+  .slide h2{ font-size:clamp(26px,3.4vw,52px); margin:0 0 1.8vh; line-height:1.15; font-weight:800; color:var(--navy); }
+  .slide.dark h2{ color:#fff; }
+  .lead{ font-size:clamp(20px,2.2vw,34px); max-width:46ch; margin:0 0 2vh; }
+  .slide.dark .lead{ color:#DCE4F5; }
+
+  /* Read-aloud bridge: the thing the instructor reads to link the parts */
+  .bridge{
+    background:var(--card); border-inline-start:8px solid var(--teal);
+    border-radius:14px; padding:1.8vh 1.8vw; margin:0 0 2vh;
+    font-size:clamp(18px,1.9vw,30px); max-width:64ch;
+    box-shadow:0 2px 0 var(--line);
+  }
+  .bridge .label{
+    display:block; font-family:'Rubik',sans-serif; font-weight:700;
+    font-size:.55em; color:var(--teal-dark); letter-spacing:.02em; margin-bottom:.4em;
+  }
+  .slide.dark .bridge{ background:var(--navy-2); color:#fff; box-shadow:none; }
+  .slide.dark .bridge .label{ color:var(--amber); }
+
+  .grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:2vw; }
+  .card{
+    background:var(--card); border:2px solid var(--line); border-radius:16px;
+    padding:2vh 1.6vw; font-size:clamp(17px,1.6vw,26px);
+  }
+  .card b{ font-family:'Rubik',sans-serif; color:var(--navy); display:block; font-size:1.1em; margin-bottom:.3em; }
+  .card .num{
+    display:inline-grid; place-items:center; width:1.8em; height:1.8em; border-radius:50%;
+    background:var(--navy); color:var(--amber); font-family:'Rubik',sans-serif; font-weight:800;
+    margin-bottom:.5em;
+  }
+
+  .steps{ margin:0; padding:0; list-style:none; counter-reset:st; display:grid; gap:1vh; }
+  .steps li{
+    counter-increment:st; display:flex; align-items:center; gap:.7em;
+    font-size:clamp(17px,1.55vw,25px); background:var(--card); border:2px solid var(--line);
+    border-radius:12px; padding:.8vh 1vw;
+  }
+  .steps li::before{
+    content:counter(st); flex:none; display:grid; place-items:center; width:1.7em; height:1.7em; border-radius:50%;
+    background:var(--navy); color:var(--amber); font-family:'Rubik',sans-serif; font-weight:800;
+  }
+  .steps b{ font-family:'Rubik',sans-serif; color:var(--navy); }
+  /* Safety / warning strip */
+  .alert{
+    display:flex; gap:.7em; align-items:flex-start; max-width:60ch;
+    background:#FFE9E6; color:#7A1E12; border:2px solid var(--coral); border-radius:12px;
+    padding:1vh 1.2vw; font-size:clamp(16px,1.5vw,24px); margin-top:1.4vh;
+  }
+  .alert b{ font-family:'Rubik',sans-serif; }
+  .slide.dark .alert{ background:#3A1A2A; color:#FFD7D1; }
+
+  /* Frequency chips (Chladni, alien message) */
+  .freqs{ display:flex; flex-wrap:wrap; gap:1vw; margin:.6vh 0 1.6vh; }
+  .freq{
+    background:var(--navy); color:#fff; border-radius:14px; padding:.9vh 1.2vw; min-width:7ch;
+    font-family:'Rubik',sans-serif; font-weight:800; font-size:clamp(18px,1.9vw,32px); text-align:center;
+  }
+  .freq small{ display:block; font-family:'Heebo',sans-serif; font-weight:500; font-size:.48em; color:#C9D3EA; margin-top:.2em; }
+  .slide.dark .freq{ background:var(--amber); color:var(--navy); }
+  .slide.dark .freq small{ color:#5A4300; }
+
+  .h3{ font-family:'Rubik',sans-serif; font-weight:800; color:var(--navy); font-size:clamp(20px,2vw,30px); margin:0 0 1vh; }
+  .slide.dark .h3{ color:var(--amber); }
+  .kit{ font-size:clamp(15px,1.25vw,20px); color:#5C6680; margin:0 0 1.6vh; }
+  .kit b{ color:var(--navy); }
+  .explain{
+    background:#E7F7F5; border-radius:12px; padding:1.2vh 1.2vw; margin-top:1.6vh;
+    font-size:clamp(16px,1.5vw,24px); max-width:62ch;
+  }
+  .explain b{ font-family:'Rubik',sans-serif; color:var(--teal-dark); }
+
+  .questions{ list-style:none; padding:0; margin:0; display:grid; gap:1vh; }
+  .questions li{
+    font-size:clamp(18px,1.9vw,30px); background:var(--card); border-radius:14px;
+    padding:1vh 1.4vw; border:2px solid var(--line);
+  }
+  .questions li::before{ content:"?"; font-family:'Rubik',sans-serif; font-weight:800; color:var(--coral); margin-inline-end:.6em; }
+
+  .btn{
+    display:inline-flex; align-items:center; gap:.5em;
+    background:var(--teal); color:#fff; text-decoration:none; border:0; cursor:pointer;
+    font-family:'Rubik',sans-serif; font-weight:700; font-size:clamp(16px,1.5vw,24px);
+    padding:.7em 1.3em; border-radius:999px; min-height:48px;
+  }
+  .btn.amber{ background:var(--amber); color:var(--navy); }
+  .btn.ghost{ background:transparent; color:inherit; border:2px solid currentColor; }
+  .row{ display:flex; gap:1vw; flex-wrap:wrap; align-items:center; }
+
+  /* Two-column slide: text + live tool */
+  .split{ display:grid; grid-template-columns:1fr 1.15fr; gap:3vw; align-items:center; min-height:0; }
+  .split.text-wide{ grid-template-columns:1.7fr 1fr; }
+  .split .bridge{ font-size:clamp(18px,1.75vw,28px); }
+  @media (max-width:900px){ .split, .split.text-wide{ grid-template-columns:1fr; } }
+  .frame{
+    width:100%; aspect-ratio:16/10; border:0; border-radius:16px;
+    background:#0b1530; box-shadow:0 10px 30px rgba(19,35,71,.25);
+  }
+  .frame-wrap{ display:flex; flex-direction:column; gap:1vh; }
+  .questions.compact li{ font-size:clamp(16px,1.6vw,26px); }
+  .photo{ margin:0; background:#000; border-radius:16px; overflow:hidden; box-shadow:0 10px 30px rgba(19,35,71,.25); }
+  .photo img{ display:block; width:100%; max-height:48vh; object-fit:contain; }
+  .photo figcaption{ background:var(--navy); color:#fff; padding:1.2vh 1.2vw; font-size:clamp(14px,1.25vw,20px); line-height:1.45; }
+  .photo figcaption b{ display:block; font-family:'Rubik',sans-serif; color:var(--amber); font-size:1.1em; margin-bottom:.2em; }
+  .frame-note{ font-size:clamp(14px,1.1vw,18px); color:#5C6680; }
+
+  .qr{
+    background:#fff; border-radius:20px; padding:2vh; width:min(36vh,340px); aspect-ratio:1;
+    border:0; cursor:zoom-in; box-shadow:0 10px 30px rgba(0,0,0,.25);
+  }
+  .qr svg{ width:100%; height:100%; display:block; }
+
+  /* Signal rings on the cover */
+  .signal{ width:min(22vh,170px); height:min(22vh,170px); margin-bottom:2vh; }
+  .signal svg{ width:100%; height:100%; overflow:visible; }
+  .ring{ fill:none; stroke:var(--amber); stroke-width:3; opacity:0; transform-origin:75px 75px; animation:pulse 3s ease-out infinite; }
+  .ring.r2{ animation-delay:1s; } .ring.r3{ animation-delay:2s; }
+  @keyframes pulse{ 0%{transform:scale(.3);opacity:.9;} 80%{opacity:0;} 100%{transform:scale(1);opacity:0;} }
+  @media (prefers-reduced-motion: reduce){ .ring{ animation:none; opacity:.45; } }
+
+  /* Instructor notes — hidden from the class until N is pressed */
+  .notes{
+    display:none; position:fixed; z-index:5; inset:auto 16px 76px auto; width:min(560px,calc(100vw - 32px));
+    max-height:40vh; overflow:auto; background:#FFF6D9; color:#4A3A00;
+    border:2px dashed var(--amber-dark); border-radius:12px; padding:12px 16px;
+    font-size:clamp(14px,1.1vw,18px); box-shadow:0 8px 24px rgba(0,0,0,.18);
+  }
+  .notes::before{ content:"למדריך/ה (לא לכיתה): "; font-weight:700; }
+  body.show-notes .notes{ display:block; }
+
+  /* ── Bottom bar ─────────────────────────────────────── */
+  .bar{
+    position:fixed; inset:auto 0 0 0; height:64px;
+    display:flex; align-items:center; gap:12px; padding:0 16px;
+    background:#fff; border-top:2px solid var(--line); z-index:10;
+  }
+  .bar button{
+    min-width:48px; height:44px; border-radius:12px; border:2px solid var(--line);
+    background:#fff; color:var(--navy); font-family:'Rubik',sans-serif; font-weight:700; font-size:16px;
+    cursor:pointer; padding:0 12px;
+  }
+  .bar button:hover{ border-color:var(--teal); }
+  .bar button[aria-pressed="true"]{ background:var(--amber); border-color:var(--amber); }
+  .progress{ flex:1; height:8px; background:var(--line); border-radius:99px; overflow:hidden; }
+  .progress span{ display:block; height:100%; width:0; background:var(--teal); transition:width .3s ease; }
+  .counter{ font-family:'Rubik',sans-serif; font-weight:700; color:var(--navy); min-width:5ch; text-align:center; }
+  .toc-btn{ white-space:nowrap; }
+  @media (max-width:640px){ .bar .hide-sm{ display:none; } }
+
+  /* Table of contents overlay */
+  .toc{
+    position:fixed; inset:0; background:rgba(19,35,71,.92); z-index:20;
+    display:none; align-items:center; justify-content:center; padding:24px;
+  }
+  .toc.open{ display:flex; }
+  .toc ol{ list-style:none; margin:0; padding:0; display:grid; gap:10px; width:min(720px,100%); max-height:100%; overflow:auto; }
+  .toc a{
+    display:block; background:#fff; color:var(--navy); text-decoration:none; border-radius:12px;
+    padding:14px 18px; font-family:'Rubik',sans-serif; font-weight:700; font-size:20px;
+  }
+  .toc a.cur{ outline:4px solid var(--amber); }
+
+  /* QR enlarge */
+  .qr-modal{ position:fixed; inset:0; background:rgba(19,35,71,.94); z-index:30; display:none; place-items:center; cursor:zoom-out; }
+  .qr-modal.open{ display:grid; }
+  .qr-modal .qr{ width:min(80vh,80vw); cursor:zoom-out; }
+
+  /* ── Intro (part 2) visuals ─────────────────────────── */
+  .wave-card{ max-width:1100px; }
+  .wave-card svg{ max-height:24vh; }
+  .wave-card .card{ padding:1.4vh 1.6vw; }
+  .caption{ text-align:center; font-weight:700; font-size:clamp(16px,1.6vw,26px); margin-top:1vh; font-family:'Rubik',sans-serif; color:var(--navy); }
+  .subcaption{ text-align:center; font-size:clamp(14px,1.25vw,20px); color:#5b6683; margin-top:2px; }
+  .tag{ display:inline-block; font-size:clamp(13px,1.1vw,18px); font-weight:700; padding:3px 12px; border-radius:999px; font-family:'Rubik',sans-serif; }
+  .tag.teal{ background:#DEF6F2; color:var(--teal-dark); }
+  .tag.amber{ background:#FFF3D6; color:var(--amber-dark); }
+  .tag.coral{ background:#FFE7E3; color:var(--coral-dark); }
+  .wave-row{ display:grid; grid-template-columns:1fr 1fr; gap:1.4vw; margin-bottom:1.4vw; }
+  .wave-row .card{ padding:1.2vh 1.4vw; }
+  .wave-row svg{ max-height:9vh; margin-top:.6vh !important; }
+  .wave-row .caption{ margin-top:.4vh; }
+  @keyframes lwave{
+    0%{ transform:translateX(-6px); }
+    50%{ transform:translateX(6px); }
+    100%{ transform:translateX(-6px); }
+  }
+  .lw-dot{
+    animation: lwave 2.4s ease-in-out infinite;
+    animation-delay: calc(var(--i) * -0.08s);
+  }
+  @media (prefers-reduced-motion: reduce){ .lw-dot{ animation:none; } }
+
+  /* ── Live microphone scope (section 04) ─────────────────────────── */
+  .scope{
+    background:#0B1428; color:#E6ECFA; border-radius:20px;
+    padding:18px; border:1px solid #22325a;
+    box-shadow:0 10px 30px rgba(19,35,71,0.25);
+    display:flex; flex-direction:column; gap:14px;
+  }
+  .scope-bar{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  .scope-btn{
+    font-family:'Rubik',sans-serif; font-weight:700; font-size:16px;
+    border:2px solid #34477a; background:#16244a; color:#fff;
+    padding:10px 18px; border-radius:12px; cursor:pointer; min-height:46px;
+    transition:background .15s ease, border-color .15s ease;
+  }
+  .scope-btn:hover{ border-color:#5a72b0; }
+  .scope-btn:focus-visible{ outline:3px solid var(--amber); outline-offset:2px; }
+  .scope-btn.primary{ background:var(--teal); border-color:var(--teal); color:#062a26; }
+  .scope-btn.primary.on{ background:var(--coral); border-color:var(--coral); color:#3a0d07; }
+  .scope-btn.on{ background:var(--amber); border-color:var(--amber); color:var(--navy); }
+  .scope-seg{ display:inline-flex; border:2px solid #34477a; border-radius:12px; overflow:hidden; }
+  .scope-seg button{
+    font-family:'Rubik',sans-serif; font-weight:700; font-size:16px;
+    background:#16244a; color:#B9C4E0; border:none; padding:10px 18px;
+    cursor:pointer; min-height:42px;
+  }
+  .scope-seg button[aria-pressed="true"]{ background:#3DFFB0; color:#062a1c; }
+  .scope-seg button:focus-visible{ outline:3px solid var(--amber); outline-offset:-3px; }
+  .scope-spacer{ flex:1 1 auto; }
+  .scope-field{ display:flex; align-items:center; gap:8px; font-size:15px; color:#B9C4E0; }
+  .scope-field input[type=range]{ width:120px; accent-color:#3DFFB0; }
+  .scope-screen{
+    position:relative; width:100%; aspect-ratio:16/8; min-height:240px;
+    background:#03100A; border-radius:14px; overflow:hidden;
+    border:2px solid #1b3a2c;
+    box-shadow:inset 0 0 40px rgba(61,255,176,0.08);
+  }
+  .scope-screen canvas{ position:absolute; inset:0; width:100%; height:100%; display:block; }
+  .scope-readout{
+    position:absolute; top:12px; right:12px; display:flex; gap:8px; flex-wrap:wrap;
+    pointer-events:none; direction:rtl;
+  }
+  .scope-chip{
+    background:rgba(3,16,10,0.75); border:1px solid #1f5a40; color:#3DFFB0;
+    font-family:'Rubik',sans-serif; font-weight:700; font-size:15px;
+    padding:4px 12px; border-radius:999px;
+  }
+  .scope-chip.freeze{ color:var(--amber); border-color:var(--amber-dark); }
+  .scope-msg{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    text-align:center; padding:24px; font-size:20px; font-weight:500; color:#B9F5DC;
+    pointer-events:none;
+  }
+  .scope-msg[hidden]{ display:none; }
+  .scope-msg.err{ color:#FFB4A9; }
+  .scope-hint{ font-size:14px; color:#8f9bc0; margin:0; }
+  .scope-hint kbd{
+    font-family:'Rubik',sans-serif; background:#16244a; border:1px solid #34477a;
+    border-radius:6px; padding:0 6px; color:#fff;
+  }
+
+  /* Fullscreen: the screen grows to fill the projector */
+  .scope.is-full{
+    position:fixed; inset:0; z-index:200; border-radius:0; border:none;
+    padding:14px 18px; height:100vh; height:100dvh;
+  }
+  .scope.is-full .scope-screen{ flex:1 1 auto; aspect-ratio:auto; min-height:0; }
+  .scope.is-full .scope-chip{ font-size:22px; padding:6px 16px; }
+  .scope.is-full .scope-hint{ display:none; }
+  body.scope-lock{ overflow:hidden; }
+
+  @media (max-width:640px){
+    .scope{ padding:12px; }
+    .scope-btn, .scope-seg button{ font-size:15px; padding:9px 13px; }
+    .scope-screen{ aspect-ratio:4/3; }
+    .scope-field input[type=range]{ width:90px; }
+  }
+
+
+  /* the scope inside a slide: the screen takes the free height */
+  .slide .scope-screen{ aspect-ratio:auto; height:clamp(200px, 45vh, 640px); min-height:0; }
+  .slide .scope.is-full .scope-screen{ height:auto; }
+</style>
+</head>
+<body>
+
+<div class="deck" id="deck">
+
+  <!-- 0 · Cover -->
+  <section class="slide dark" data-title="פתיחה: תשדיר מהחלל">
+    <div class="signal" aria-hidden="true">
+      <svg viewBox="0 0 150 150">
+        <circle class="ring" cx="75" cy="75" r="70"/><circle class="ring r2" cx="75" cy="75" r="70"/><circle class="ring r3" cx="75" cy="75" r="70"/>
+        <circle cx="75" cy="75" r="10" fill="#FFC93C"/>
+      </svg>
+    </div>
+    <span class="part-tag">טכנודע חדרה · לראות את הקול</span>
+    <h1>קלטנו תשדיר מסתורי מהחלל</h1>
+    <p class="lead">ברוכים הבאים, חוקרי אותות צעירים! הטלסקופים שלנו קלטו אות מוזר מעומק החלל. כדי לפענח אותו, נצטרך קודם להבין מה זה בעצם גל קול.</p>
+    <div class="notes">מתחילים בהדגמת "מדמיין הקול" (לייזר). מחשיכים את החדר. אסור לכוון את הקרן, גם לא את המוחזרת, לעבר עיניים.</div>
+  </section>
+
+  <!-- Part 1 · laser demo -->
+  <section class="slide" data-title="חלק 1: מדמיין הקול">
+    <span class="part-tag">חלק 1 · הדגמה</span>
+    <h2>איך אפשר "לראות" קול?</h2>
+    <div class="bridge"><span class="label">להקראה</span>
+      מה בכלל צליל? ואיך אפשר "לראות" אותו? הנה הכלי הראשון שלכם: מדמיין הקול. שימו לב מה קורה על הקיר כשאני מדבר או שר אל תוך המכשיר. למה לדעתכם זה קורה?
+    </div>
+    <ul class="questions">
+      <li>מה אתם רואים על הקיר?</li>
+      <li>מה משתנה כשהצליל גבוה יותר? וכשהוא חזק יותר?</li>
+      <li>מה בעצם יוצר את הצורה?</li>
+    </ul>
+    <div class="alert"><span>⚠️</span><span><b>בטיחות:</b> לעולם לא מכוונים את קרן הלייזר, גם לא את המוחזרת, לעבר עיניים.</span></div>
+    <div class="notes">מחשיכים את החדר. מכוונים את הלייזר למראה הזעירה שעל קרום הגומי, כך שהאור המוחזר פוגע בקיר. מדברים, שרים, מזמזמים. משנים גובה צליל ועוצמה ומבקשים מהילדים לתאר את השינוי. המדריך/ה מרכיב/ה משקפי מגן.</div>
+  </section>
+
+  <!-- Part 2a · a wave moves energy, not matter -->
+  <section class="slide" data-title="חלק 2: גל הוא הפרעה">
+    <span class="part-tag">חלק 2 · הסבר · 1/4</span>
+    <h2>גל הוא תנועה של אנרגיה, לא של חומר</h2>
+    <div class="bridge"><span class="label">קישור (להקראה)</span>
+      ראינו שהקול גורם לקרום הגומי לרעוד ולהזיז את קרן הלייזר, כלומר קול הוא תנועה. איזו תנועה? גל הוא הפרעה שעוברת ממקום למקום. כמו "גל" של קהל באצטדיון: כל אחד קם ומתיישב במקום שלו, אבל הגל עובר לאורך כל היציע.
+    </div>
+    <div class="wave-card">
+    <div class="card">
+      <svg viewBox="0 0 660 110" style="width:100%; height:auto; display:block;">
+        <g transform="translate(20,0)">
+          <rect x="-14" y="41" width="20" height="28" rx="3" fill="var(--navy)"></rect>
+          <path d="M6,41 L 26,29 L 26,81 L 6,69 Z" fill="var(--navy)"></path>
+        </g>
+        <g fill="var(--teal)">
+          <circle class="lw-dot" style="--i:0"  cx="70.0" cy="55" r="7"></circle>
+          <circle class="lw-dot" style="--i:1"  cx="89.4" cy="55" r="7"></circle>
+          <circle class="lw-dot" style="--i:2"  cx="108.7" cy="55" r="7"></circle>
+          <circle class="lw-dot" style="--i:3"  cx="128.1" cy="55" r="7"></circle>
+          <circle class="lw-dot" style="--i:4"  cx="147.4" cy="55" r="7"></circle>
+          <circle class="lw-dot" style="--i:5"  cx="166.8" cy="55" r="7"></circle>
+          <circle class="lw-dot" style="--i:6"  cx="186.1" cy="55" r="7"></circle>
+          <circle class="lw-dot" style="--i:7"  cx="205.5" cy="55" r="7"></circle>
+          <circle class="lw-dot" style="--i:8"  cx="224.8" cy="55" r="7"></circle>
+          <circle class="lw-dot" style="--i:9"  cx="244.2" cy="55" r="7"></circle>
+          <circle class="lw-dot" style="--i:10" cx="263.5" cy="55" r="7"></circle>
+          <circle class="lw-dot" style="--i:11" cx="282.9" cy="55" r="7"></circle>
+          <circle class="lw-dot" style="--i:12" cx="302.3" cy="55" r="7"></circle>
+          <circle class="lw-dot" style="--i:13" cx="321.6" cy="55" r="7"></circle>
+          <circle class="lw-dot" style="--i:14" cx="341.0" cy="55" r="7"></circle>
+          <circle class="lw-dot" style="--i:15" cx="360.3" cy="55" r="7"></circle>
+          <circle class="lw-dot" style="--i:16" cx="379.7" cy="55" r="7"></circle>
+          <circle class="lw-dot" style="--i:17" cx="399.0" cy="55" r="7"></circle>
+          <circle class="lw-dot" style="--i:18" cx="418.4" cy="55" r="7"></circle>
+          <circle class="lw-dot" style="--i:19" cx="437.7" cy="55" r="7"></circle>
+          <circle class="lw-dot" style="--i:20" cx="457.1" cy="55" r="7"></circle>
+          <circle class="lw-dot" style="--i:21" cx="476.4" cy="55" r="7"></circle>
+          <circle class="lw-dot" style="--i:22" cx="495.8" cy="55" r="7"></circle>
+          <circle class="lw-dot" style="--i:23" cx="515.2" cy="55" r="7"></circle>
+          <circle class="lw-dot" style="--i:24" cx="534.5" cy="55" r="7"></circle>
+          <circle class="lw-dot" style="--i:25" cx="553.9" cy="55" r="7"></circle>
+          <circle class="lw-dot" style="--i:26" cx="573.2" cy="55" r="7"></circle>
+          <circle class="lw-dot" style="--i:27" cx="592.6" cy="55" r="7"></circle>
+          <circle class="lw-dot" style="--i:28" cx="611.9" cy="55" r="7"></circle>
+          <circle class="lw-dot" style="--i:29" cx="631.3" cy="55" r="7"></circle>
+        </g>
+      </svg>
+      <div class="caption">כל חלקיק רק זז מעט קדימה ואחורה במקומו &ndash; אבל דפוס הצפיפות ממשיך ונע קדימה</div>
+      <div class="subcaption">בדיוק כך גם קול נוסע באוויר: אף חלקיק אוויר לא עף עד האוזן שלכם, רק הדפוס שלו</div>
+    </div>
+    </div>
+    <div class="notes">מבקשים 5–6 מתנדבים לשורה: כל אחד דוחף בעדינות את הבא ונשאר במקומו. מראים שבאנימציה כל עיגול רק זז קדימה ואחורה, אבל הצפיפות "נוסעת".</div>
+  </section>
+
+  <!-- Part 2b · compression wave -->
+  <section class="slide" data-title="חלק 2: גל של דחיסה">
+    <span class="part-tag">חלק 2 · הסבר · 2/4</span>
+    <h2>קול הוא גל של דחיסה באוויר</h2>
+    <div class="bridge"><span class="label">להקראה</span>
+      שימו כף יד פתוחה מול הפה ואמרו "טכנודע". מרגישים את האוויר נדחף? המקומות שבהם חלקיקי האוויר <b>צפופים</b> נקראים <b>דחיסה</b>, והמקומות שבהם הם <b>מרוחקים</b> נקראים <b>דלילות</b>.
+    </div>
+    <div class="wave-card">
+    <div class="card">
+      <svg viewBox="0 0 660 150" style="width:100%; height:auto; display:block;">
+        <!-- speaker -->
+        <g transform="translate(20,50)">
+          <rect x="-14" y="-14" width="20" height="28" rx="3" fill="var(--navy)"></rect>
+          <path d="M6,-14 L 26,-26 L 26,26 L 6,14 Z" fill="var(--navy)"></path>
+        </g>
+        <!-- molecules -->
+        <g fill="var(--coral)">
+          <circle cx="70.0" cy="75" r="6"></circle><circle cx="89.6" cy="75" r="6"></circle><circle cx="108.2" cy="75" r="6"></circle><circle cx="125.1" cy="75" r="6"></circle><circle cx="140.0" cy="75" r="6"></circle><circle cx="152.9" cy="75" r="6"></circle><circle cx="164.5" cy="75" r="6"></circle><circle cx="175.5" cy="75" r="6"></circle><circle cx="187.1" cy="75" r="6"></circle><circle cx="200.0" cy="75" r="6"></circle><circle cx="214.9" cy="75" r="6"></circle><circle cx="231.8" cy="75" r="6"></circle><circle cx="250.4" cy="75" r="6"></circle><circle cx="270.0" cy="75" r="6"></circle><circle cx="289.6" cy="75" r="6"></circle><circle cx="308.2" cy="75" r="6"></circle><circle cx="325.1" cy="75" r="6"></circle><circle cx="340.0" cy="75" r="6"></circle><circle cx="352.9" cy="75" r="6"></circle><circle cx="364.5" cy="75" r="6"></circle><circle cx="375.5" cy="75" r="6"></circle><circle cx="387.1" cy="75" r="6"></circle><circle cx="400.0" cy="75" r="6"></circle><circle cx="414.9" cy="75" r="6"></circle><circle cx="431.8" cy="75" r="6"></circle><circle cx="450.4" cy="75" r="6"></circle><circle cx="470.0" cy="75" r="6"></circle><circle cx="489.6" cy="75" r="6"></circle><circle cx="508.2" cy="75" r="6"></circle><circle cx="525.1" cy="75" r="6"></circle><circle cx="540.0" cy="75" r="6"></circle><circle cx="552.9" cy="75" r="6"></circle><circle cx="564.5" cy="75" r="6"></circle><circle cx="575.5" cy="75" r="6"></circle><circle cx="587.1" cy="75" r="6"></circle><circle cx="600.0" cy="75" r="6"></circle><circle cx="614.9" cy="75" r="6"></circle><circle cx="631.8" cy="75" r="6"></circle><circle cx="650.4" cy="75" r="6"></circle><circle cx="670.0" cy="75" r="6"></circle>
+        </g>
+        <!-- compression / rarefaction labels -->
+        <text x="115" y="115" text-anchor="middle" font-size="13" font-weight="700" fill="var(--coral-dark)" font-family="Heebo">דחיסה</text>
+        <text x="230" y="115" text-anchor="middle" font-size="13" font-weight="700" fill="var(--teal-dark)" font-family="Heebo">דלילות</text>
+        <text x="340" y="115" text-anchor="middle" font-size="13" font-weight="700" fill="var(--coral-dark)" font-family="Heebo">דחיסה</text>
+        <text x="450" y="115" text-anchor="middle" font-size="13" font-weight="700" fill="var(--teal-dark)" font-family="Heebo">דלילות</text>
+      </svg>
+      <div class="caption">חלקיקי אוויר נדחסים ומתרווחים לסירוגין &ndash; זה מה שהאוזן (או האפליקציה) קולטת כקול</div>
+    </div>
+    </div>
+    <div class="notes">האוזן והמיקרופון קולטים בדיוק את השינויים האלה בלחץ האוויר. בשקופית הבאה נראה איך מודדים אותם.</div>
+  </section>
+
+  <!-- Part 2c · frequency and amplitude -->
+  <section class="slide" data-title="חלק 2: תדר ועוצמה">
+    <span class="part-tag">חלק 2 · הסבר · 3/4</span>
+    <h2>שתי התכונות שנמדוד: תדר ועוצמה</h2>
+    <div class="wave-row">
+      <div class="card">
+        <span class="tag amber">תדר נמוך</span>
+        <svg viewBox="0 0 280 80" style="width:100%; height:auto; margin-top:14px;">
+          <polyline points="0.0,40.0 3.1,45.6 6.2,50.9 9.3,56.0 12.4,60.6 15.6,64.5 18.7,67.7 21.8,70.1 24.9,71.5 28.0,72.0 31.1,71.5 34.2,70.1 37.3,67.7 40.4,64.5 43.6,60.6 46.7,56.0 49.8,50.9 52.9,45.6 56.0,40.0 59.1,34.4 62.2,29.1 65.3,24.0 68.4,19.4 71.6,15.5 74.7,12.3 77.8,9.9 80.9,8.5 84.0,8.0 87.1,8.5 90.2,9.9 93.3,12.3 96.4,15.5 99.6,19.4 102.7,24.0 105.8,29.1 108.9,34.4 112.0,40.0 115.1,45.6 118.2,50.9 121.3,56.0 124.4,60.6 127.6,64.5 130.7,67.7 133.8,70.1 136.9,71.5 140.0,72.0 143.1,71.5 146.2,70.1 149.3,67.7 152.4,64.5 155.6,60.6 158.7,56.0 161.8,50.9 164.9,45.6 168.0,40.0 171.1,34.4 174.2,29.1 177.3,24.0 180.4,19.4 183.6,15.5 186.7,12.3 189.8,9.9 192.9,8.5 196.0,8.0 199.1,8.5 202.2,9.9 205.3,12.3 208.4,15.5 211.6,19.4 214.7,24.0 217.8,29.1 220.9,34.4 224.0,40.0 227.1,45.6 230.2,50.9 233.3,56.0 236.4,60.6 239.6,64.5 242.7,67.7 245.8,70.1 248.9,71.5 252.0,72.0 255.1,71.5 258.2,70.1 261.3,67.7 264.4,64.5 267.6,60.6 270.7,56.0 273.8,50.9 276.9,45.6 280.0,40.0"
+            fill="none" stroke="var(--amber-dark)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></polyline>
+        </svg>
+        <div class="caption">גלים רחוקים זה מזה</div>
+        <div class="subcaption">= צליל נמוך ועמוק (כמו תוף בס)</div>
+      </div>
+      <div class="card">
+        <span class="tag teal">תדר גבוה</span>
+        <svg viewBox="0 0 280 80" style="width:100%; height:auto; margin-top:14px;">
+          <polyline points="0.0,40.0 3.1,57.0 6.2,68.8 9.3,71.8 12.4,65.2 15.6,50.9 18.7,33.3 21.8,17.8 24.9,9.0 28.0,9.6 31.1,19.4 34.2,35.5 37.3,53.0 40.4,66.5 43.6,72.0 46.7,67.7 49.8,55.0 52.9,37.8 56.0,21.2 59.1,10.3 62.2,8.5 65.3,16.2 68.4,31.2 71.6,48.8 74.7,63.8 77.8,71.5 80.9,69.7 84.0,58.8 87.1,42.2 90.2,25.0 93.3,12.3 96.4,8.0 99.6,13.5 102.7,27.0 105.8,44.5 108.9,60.6 112.0,70.4 115.1,71.0 118.2,62.2 121.3,46.7 124.4,29.1 127.6,14.8 130.7,8.2 133.8,11.2 136.9,23.0 140.0,40.0 143.1,57.0 146.2,68.8 149.3,71.8 152.4,65.2 155.6,50.9 158.7,33.3 161.8,17.8 164.9,9.0 168.0,9.6 171.1,19.4 174.2,35.5 177.3,53.0 180.4,66.5 183.6,72.0 186.7,67.7 189.8,55.0 192.9,37.8 196.0,21.2 199.1,10.3 202.2,8.5 205.3,16.2 208.4,31.2 211.6,48.8 214.7,63.8 217.8,71.5 220.9,69.7 224.0,58.8 227.1,42.2 230.2,25.0 233.3,12.3 236.4,8.0 239.6,13.5 242.7,27.0 245.8,44.5 248.9,60.6 252.0,70.4 255.1,71.0 258.2,62.2 261.3,46.7 264.4,29.1 267.6,14.8 270.7,8.2 273.8,11.2 276.9,23.0 280.0,40.0"
+            fill="none" stroke="var(--teal-dark)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></polyline>
+        </svg>
+        <div class="caption">גלים קרובים זה לזה</div>
+        <div class="subcaption">= צליל גבוה וחד (כמו שריקה)</div>
+      </div>
+    </div>
+
+    <div class="wave-row">
+      <div class="card">
+        <span class="tag amber">עוצמה נמוכה</span>
+        <svg viewBox="0 0 280 80" style="width:100%; height:auto; margin-top:14px;">
+          <polyline points="0.0,40.0 3.1,42.8 6.2,45.3 9.3,47.4 12.4,49.0 15.6,49.8 18.7,49.9 21.8,49.3 24.9,47.9 28.0,45.9 31.1,43.4 34.2,40.7 37.3,37.9 40.4,35.3 43.6,33.1 46.7,31.3 49.8,30.3 52.9,30.0 56.0,30.5 59.1,31.7 62.2,33.6 65.3,35.9 68.4,38.6 71.6,41.4 74.7,44.1 77.8,46.4 80.9,48.3 84.0,49.5 87.1,50.0 90.2,49.7 93.3,48.7 96.4,46.9 99.6,44.7 102.7,42.1 105.8,39.3 108.9,36.6 112.0,34.1 115.1,32.1 118.2,30.7 121.3,30.1 124.4,30.2 127.6,31.0 130.7,32.6 133.8,34.7 136.9,37.2 140.0,40.0 143.1,42.8 146.2,45.3 149.3,47.4 152.4,49.0 155.6,49.8 158.7,49.9 161.8,49.3 164.9,47.9 168.0,45.9 171.1,43.4 174.2,40.7 177.3,37.9 180.4,35.3 183.6,33.1 186.7,31.3 189.8,30.3 192.9,30.0 196.0,30.5 199.1,31.7 202.2,33.6 205.3,35.9 208.4,38.6 211.6,41.4 214.7,44.1 217.8,46.4 220.9,48.3 224.0,49.5 227.1,50.0 230.2,49.7 233.3,48.7 236.4,46.9 239.6,44.7 242.7,42.1 245.8,39.3 248.9,36.6 252.0,34.1 255.1,32.1 258.2,30.7 261.3,30.1 264.4,30.2 267.6,31.0 270.7,32.6 273.8,34.7 276.9,37.2 280.0,40.0"
+            fill="none" stroke="var(--amber-dark)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></polyline>
+        </svg>
+        <div class="caption">גל נמוך ומצומצם</div>
+        <div class="subcaption">= לחישה</div>
+      </div>
+      <div class="card">
+        <span class="tag coral">עוצמה גבוהה</span>
+        <svg viewBox="0 0 280 80" style="width:100%; height:auto; margin-top:14px;">
+          <polyline points="0.0,40.0 3.1,49.9 6.2,59.1 9.3,66.8 12.4,72.4 15.6,75.5 18.7,75.8 21.8,73.4 24.9,68.4 28.0,61.2 31.1,52.3 34.2,42.5 37.3,32.5 40.4,23.1 43.6,15.0 46.7,8.8 49.8,5.1 52.9,4.0 56.0,5.8 59.1,10.2 62.2,16.9 65.3,25.4 68.4,35.0 71.6,45.0 74.7,54.6 77.8,63.1 80.9,69.8 84.0,74.2 87.1,76.0 90.2,74.9 93.3,71.2 96.4,65.0 99.6,56.9 102.7,47.5 105.8,37.5 108.9,27.7 112.0,18.8 115.1,11.6 118.2,6.6 121.3,4.2 124.4,4.5 127.6,7.6 130.7,13.2 133.8,20.9 136.9,30.1 140.0,40.0 143.1,49.9 146.2,59.1 149.3,66.8 152.4,72.4 155.6,75.5 158.7,75.8 161.8,73.4 164.9,68.4 168.0,61.2 171.1,52.3 174.2,42.5 177.3,32.5 180.4,23.1 183.6,15.0 186.7,8.8 189.8,5.1 192.9,4.0 196.0,5.8 199.1,10.2 202.2,16.9 205.3,25.4 208.4,35.0 211.6,45.0 214.7,54.6 217.8,63.1 220.9,69.8 224.0,74.2 227.1,76.0 230.2,74.9 233.3,71.2 236.4,65.0 239.6,56.9 242.7,47.5 245.8,37.5 248.9,27.7 252.0,18.8 255.1,11.6 258.2,6.6 261.3,4.2 264.4,4.5 267.6,7.6 270.7,13.2 273.8,20.9 276.9,30.1 280.0,40.0"
+            fill="none" stroke="var(--coral-dark)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></polyline>
+        </svg>
+        <div class="caption">גל גבוה ורחב</div>
+        <div class="subcaption">= צעקה</div>
+      </div>
+    </div>
+    <div class="notes">משמיעים במחולל האותות צליל נמוך וגבוה, ואחר כך חלש וחזק. תדר = כמה פעמים הגל חוזר בשנייה (הרץ). עוצמה = גובה הגל (משרעת). את שתיהן נחפש בתשדיר.</div>
+  </section>
+
+  <!-- Part 2d · live oscilloscope -->
+  <section class="slide" data-title="חלק 2: אוסצילוסקופ חי">
+    <span class="part-tag">חלק 2 · הדגמה · 4/4</span>
+    <h2>בואו נראה את הקול שלנו</h2>
+    <div class="scope" id="scope">
+      <div class="scope-bar">
+        <button class="scope-btn primary" id="scope-mic" type="button">🎤 הפעלת מיקרופון</button>
+        <div class="scope-seg" role="group" aria-label="סוג תצוגה">
+          <button type="button" id="scope-mode-time" aria-pressed="true">〰️ זמן</button>
+          <button type="button" id="scope-mode-freq" aria-pressed="false">📊 תדר</button>
+        </div>
+        <button class="scope-btn" id="scope-freeze" type="button" aria-pressed="false">⏸ הקפאה</button>
+        <button class="scope-btn" id="scope-tone" type="button" aria-pressed="false">🔔 צליל טהור</button>
+        <span class="scope-spacer"></span>
+        <label class="scope-field">הגברה
+          <input type="range" id="scope-gain" min="1" max="20" step="0.5" value="4" aria-label="הגברה">
+        </label>
+        <label class="scope-field" id="scope-span-wrap">טווח
+          <input type="range" id="scope-span" min="5" max="60" step="1" value="20" aria-label="טווח זמן במילישניות">
+        </label>
+        <button class="scope-btn" id="scope-full" type="button">⛶ מסך מלא</button>
+      </div>
+      <div class="scope-screen" id="scope-screen">
+        <canvas id="scope-canvas" dir="ltr" aria-label="תצוגת גל הקול מהמיקרופון"></canvas>
+        <div class="scope-readout">
+          <span class="scope-chip" id="scope-peak">— Hz</span>
+          <span class="scope-chip freeze" id="scope-frozen" hidden>מוקפא</span>
+        </div>
+        <div class="scope-msg" id="scope-msg">לחצו על "הפעלת מיקרופון" ודברו</div>
+      </div>
+      <p class="scope-hint">קיצורי מקשים: <kbd>רווח</kbd> הקפאה &middot; <kbd>1</kbd> זמן &middot; <kbd>2</kbd> תדר &middot; <kbd>Enter</kbd> או לחיצה כפולה: מסך מלא לאוסצילוסקופ &middot; <kbd>Esc</kbd> יציאה</p>
+    </div>
+    <div class="notes">לוחצים "הפעלת מיקרופון" ומאשרים. זמן: רואים את לחץ האוויר עולה ויורד. תדר: צליל אחד של הקול שלנו בנוי מהרבה תדרים יחד. "צליל טהור" (440 Hz) מראה תדר אחד בלבד, ועובד גם בלי מיקרופון. בשקופית הזאת: רווח = הקפאה, 1 = זמן, 2 = תדר, Enter = מסך מלא.</div>
+  </section>
+
+  <!-- 2 · Part 3 · tablets -->
+  <section class="slide" data-title="חלק 3: עבודה עם טאבלטים">
+    <span class="part-tag">חלק 3 · עבודה בזוגות</span>
+    <div class="split text-wide">
+      <div>
+        <h2>חוקרים תדרים ועוצמות</h2>
+        <div class="bridge"><span class="label">קישור (להקראה)</span>
+          בחזרה למשימה: בדיוק את שתי התכונות האלה, תדר ועוצמה, נחפש בתשדיר. עכשיו תורכם: בטאבלט תייצרו גלים בעצמכם ותבדקו מה קורה כשמשנים כל תכונה.
+        </div>
+        <ol class="steps">
+          <li><b>סורקים</b> את הקוד ועוברים על הסיור בכפתור ℹ</li>
+          <li><b>תדר ועוצמה:</b> מזיזים את המחוונים. מה קורה לגל?</li>
+          <li><b>סופרפוזיציה:</b> כמה תדרים יחד</li>
+          <li><b>ספקטרומטר</b> (לשונית 📊): שרים או שורקים ורואים אילו תדרים יש בקול</li>
+          <li><b>משחק סיימון</b></li>
+        </ol>
+      </div>
+      <div style="display:grid;place-items:center;gap:1.4vh">
+        <button class="qr" id="qr-open" aria-label="הגדלת קוד ה-QR">
+          <svg viewBox="0 0 37 37" shape-rendering="crispEdges"><path fill="#132347" d="M2,2H3V3H2zM3,2H4V3H3zM4,2H5V3H4zM5,2H6V3H5zM6,2H7V3H6zM7,2H8V3H7zM8,2H9V3H8zM11,2H12V3H11zM13,2H14V3H13zM14,2H15V3H14zM16,2H17V3H16zM18,2H19V3H18zM20,2H21V3H20zM21,2H22V3H21zM24,2H25V3H24zM25,2H26V3H25zM26,2H27V3H26zM28,2H29V3H28zM29,2H30V3H29zM30,2H31V3H30zM31,2H32V3H31zM32,2H33V3H32zM33,2H34V3H33zM34,2H35V3H34zM2,3H3V4H2zM8,3H9V4H8zM12,3H13V4H12zM13,3H14V4H13zM17,3H18V4H17zM18,3H19V4H18zM20,3H21V4H20zM23,3H24V4H23zM24,3H25V4H24zM28,3H29V4H28zM34,3H35V4H34zM2,4H3V5H2zM4,4H5V5H4zM5,4H6V5H5zM6,4H7V5H6zM8,4H9V5H8zM10,4H11V5H10zM11,4H12V5H11zM12,4H13V5H12zM13,4H14V5H13zM16,4H17V5H16zM17,4H18V5H17zM18,4H19V5H18zM21,4H22V5H21zM23,4H24V5H23zM26,4H27V5H26zM28,4H29V5H28zM30,4H31V5H30zM31,4H32V5H31zM32,4H33V5H32zM34,4H35V5H34zM2,5H3V6H2zM4,5H5V6H4zM5,5H6V6H5zM6,5H7V6H6zM8,5H9V6H8zM10,5H11V6H10zM13,5H14V6H13zM20,5H21V6H20zM23,5H24V6H23zM25,5H26V6H25zM26,5H27V6H26zM28,5H29V6H28zM30,5H31V6H30zM31,5H32V6H31zM32,5H33V6H32zM34,5H35V6H34zM2,6H3V7H2zM4,6H5V7H4zM5,6H6V7H5zM6,6H7V7H6zM8,6H9V7H8zM10,6H11V7H10zM11,6H12V7H11zM16,6H17V7H16zM17,6H18V7H17zM18,6H19V7H18zM19,6H20V7H19zM22,6H23V7H22zM23,6H24V7H23zM25,6H26V7H25zM28,6H29V7H28zM30,6H31V7H30zM31,6H32V7H31zM32,6H33V7H32zM34,6H35V7H34zM2,7H3V8H2zM8,7H9V8H8zM10,7H11V8H10zM12,7H13V8H12zM13,7H14V8H13zM15,7H16V8H15zM19,7H20V8H19zM21,7H22V8H21zM23,7H24V8H23zM28,7H29V8H28zM34,7H35V8H34zM2,8H3V9H2zM3,8H4V9H3zM4,8H5V9H4zM5,8H6V9H5zM6,8H7V9H6zM7,8H8V9H7zM8,8H9V9H8zM10,8H11V9H10zM12,8H13V9H12zM14,8H15V9H14zM16,8H17V9H16zM18,8H19V9H18zM20,8H21V9H20zM22,8H23V9H22zM24,8H25V9H24zM26,8H27V9H26zM28,8H29V9H28zM29,8H30V9H29zM30,8H31V9H30zM31,8H32V9H31zM32,8H33V9H32zM33,8H34V9H33zM34,8H35V9H34zM10,9H11V10H10zM13,9H14V10H13zM16,9H17V10H16zM18,9H19V10H18zM20,9H21V10H20zM21,9H22V10H21zM22,9H23V10H22zM23,9H24V10H23zM24,9H25V10H24zM2,10H3V11H2zM4,10H5V11H4zM5,10H6V11H5zM6,10H7V11H6zM7,10H8V11H7zM8,10H9V11H8zM11,10H12V11H11zM12,10H13V11H12zM14,10H15V11H14zM15,10H16V11H15zM16,10H17V11H16zM19,10H20V11H19zM21,10H22V11H21zM25,10H26V11H25zM28,10H29V11H28zM29,10H30V11H29zM30,10H31V11H30zM31,10H32V11H31zM32,10H33V11H32zM3,11H4V12H3zM4,11H5V12H4zM5,11H6V12H5zM7,11H8V12H7zM9,11H10V12H9zM11,11H12V12H11zM14,11H15V12H14zM15,11H16V12H15zM19,11H20V12H19zM20,11H21V12H20zM21,11H22V12H21zM22,11H23V12H22zM25,11H26V12H25zM26,11H27V12H26zM28,11H29V12H28zM29,11H30V12H29zM31,11H32V12H31zM32,11H33V12H32zM34,11H35V12H34zM4,12H5V13H4zM6,12H7V13H6zM7,12H8V13H7zM8,12H9V13H8zM12,12H13V13H12zM14,12H15V13H14zM15,12H16V13H15zM16,12H17V13H16zM17,12H18V13H17zM18,12H19V13H18zM19,12H20V13H19zM22,12H23V13H22zM24,12H25V13H24zM27,12H28V13H27zM30,12H31V13H30zM32,12H33V13H32zM33,12H34V13H33zM2,13H3V14H2zM4,13H5V14H4zM6,13H7V14H6zM10,13H11V14H10zM12,13H13V14H12zM13,13H14V14H13zM14,13H15V14H14zM15,13H16V14H15zM17,13H18V14H17zM18,13H19V14H18zM19,13H20V14H19zM20,13H21V14H20zM22,13H23V14H22zM26,13H27V14H26zM27,13H28V14H27zM30,13H31V14H30zM31,13H32V14H31zM32,13H33V14H32zM34,13H35V14H34zM2,14H3V15H2zM8,14H9V15H8zM9,14H10V15H9zM10,14H11V15H10zM11,14H12V15H11zM12,14H13V15H12zM13,14H14V15H13zM14,14H15V15H14zM16,14H17V15H16zM17,14H18V15H17zM18,14H19V15H18zM22,14H23V15H22zM23,14H24V15H23zM24,14H25V15H24zM25,14H26V15H25zM26,14H27V15H26zM27,14H28V15H27zM29,14H30V15H29zM30,14H31V15H30zM31,14H32V15H31zM33,14H34V15H33zM34,14H35V15H34zM4,15H5V16H4zM6,15H7V16H6zM10,15H11V16H10zM12,15H13V16H12zM13,15H14V16H13zM17,15H18V16H17zM19,15H20V16H19zM20,15H21V16H20zM25,15H26V16H25zM27,15H28V16H27zM28,15H29V16H28zM31,15H32V16H31zM32,15H33V16H32zM33,15H34V16H33zM34,15H35V16H34zM2,16H3V17H2zM4,16H5V17H4zM8,16H9V17H8zM12,16H13V17H12zM13,16H14V17H13zM14,16H15V17H14zM15,16H16V17H15zM17,16H18V17H17zM18,16H19V17H18zM20,16H21V17H20zM22,16H23V17H22zM24,16H25V17H24zM26,16H27V17H26zM27,16H28V17H27zM28,16H29V17H28zM29,16H30V17H29zM32,16H33V17H32zM33,16H34V17H33zM5,17H6V18H5zM6,17H7V18H6zM17,17H18V18H17zM23,17H24V18H23zM27,17H28V18H27zM28,17H29V18H28zM32,17H33V18H32zM3,18H4V19H3zM4,18H5V19H4zM6,18H7V19H6zM7,18H8V19H7zM8,18H9V19H8zM9,18H10V19H9zM11,18H12V19H11zM12,18H13V19H12zM16,18H17V19H16zM17,18H18V19H17zM19,18H20V19H19zM22,18H23V19H22zM24,18H25V19H24zM27,18H28V19H27zM29,18H30V19H29zM30,18H31V19H30zM34,18H35V19H34zM2,19H3V20H2zM3,19H4V20H3zM4,19H5V20H4zM5,19H6V20H5zM6,19H7V20H6zM9,19H10V20H9zM11,19H12V20H11zM15,19H16V20H15zM16,19H17V20H16zM18,19H19V20H18zM20,19H21V20H20zM21,19H22V20H21zM22,19H23V20H22zM23,19H24V20H23zM25,19H26V20H25zM26,19H27V20H26zM27,19H28V20H27zM28,19H29V20H28zM29,19H30V20H29zM31,19H32V20H31zM32,19H33V20H32zM34,19H35V20H34zM2,20H3V21H2zM3,20H4V21H3zM4,20H5V21H4zM5,20H6V21H5zM6,20H7V21H6zM7,20H8V21H7zM8,20H9V21H8zM12,20H13V21H12zM13,20H14V21H13zM14,20H15V21H14zM16,20H17V21H16zM17,20H18V21H17zM18,20H19V21H18zM20,20H21V21H20zM23,20H24V21H23zM26,20H27V21H26zM28,20H29V21H28zM29,20H30V21H29zM30,20H31V21H30zM32,20H33V21H32zM33,20H34V21H33zM2,21H3V22H2zM3,21H4V22H3zM4,21H5V22H4zM6,21H7V22H6zM10,21H11V22H10zM11,21H12V22H11zM12,21H13V22H12zM13,21H14V22H13zM15,21H16V22H15zM17,21H18V22H17zM18,21H19V22H18zM23,21H24V22H23zM24,21H25V22H24zM26,21H27V22H26zM29,21H30V22H29zM30,21H31V22H30zM31,21H32V22H31zM32,21H33V22H32zM33,21H34V22H33zM3,22H4V23H3zM4,22H5V23H4zM5,22H6V23H5zM7,22H8V23H7zM8,22H9V23H8zM9,22H10V23H9zM10,22H11V23H10zM14,22H15V23H14zM17,22H18V23H17zM20,22H21V23H20zM21,22H22V23H21zM23,22H24V23H23zM25,22H26V23H25zM29,22H30V23H29zM30,22H31V23H30zM31,22H32V23H31zM33,22H34V23H33zM2,23H3V24H2zM7,23H8V24H7zM9,23H10V24H9zM10,23H11V24H10zM11,23H12V24H11zM12,23H13V24H12zM13,23H14V24H13zM15,23H16V24H15zM17,23H18V24H17zM18,23H19V24H18zM19,23H20V24H19zM22,23H23V24H22zM23,23H24V24H23zM24,23H25V24H24zM25,23H26V24H25zM28,23H29V24H28zM31,23H32V24H31zM34,23H35V24H34zM2,24H3V25H2zM4,24H5V25H4zM6,24H7V25H6zM8,24H9V25H8zM9,24H10V25H9zM12,24H13V25H12zM13,24H14V25H13zM15,24H16V25H15zM16,24H17V25H16zM19,24H20V25H19zM21,24H22V25H21zM24,24H25V25H24zM26,24H27V25H26zM29,24H30V25H29zM30,24H31V25H30zM31,24H32V25H31zM33,24H34V25H33zM2,25H3V26H2zM5,25H6V26H5zM7,25H8V26H7zM11,25H12V26H11zM12,25H13V26H12zM14,25H15V26H14zM15,25H16V26H15zM18,25H19V26H18zM21,25H22V26H21zM22,25H23V26H22zM23,25H24V26H23zM24,25H25V26H24zM26,25H27V26H26zM28,25H29V26H28zM30,25H31V26H30zM31,25H32V26H31zM32,25H33V26H32zM33,25H34V26H33zM2,26H3V27H2zM8,26H9V27H8zM13,26H14V27H13zM15,26H16V27H15zM16,26H17V27H16zM19,26H20V27H19zM20,26H21V27H20zM21,26H22V27H21zM24,26H25V27H24zM25,26H26V27H25zM26,26H27V27H26zM27,26H28V27H27zM28,26H29V27H28zM29,26H30V27H29zM30,26H31V27H30zM33,26H34V27H33zM34,26H35V27H34zM10,27H11V28H10zM12,27H13V28H12zM15,27H16V28H15zM16,27H17V28H16zM18,27H19V28H18zM19,27H20V28H19zM20,27H21V28H20zM21,27H22V28H21zM22,27H23V28H22zM25,27H26V28H25zM26,27H27V28H26zM30,27H31V28H30zM32,27H33V28H32zM33,27H34V28H33zM34,27H35V28H34zM2,28H3V29H2zM3,28H4V29H3zM4,28H5V29H4zM5,28H6V29H5zM6,28H7V29H6zM7,28H8V29H7zM8,28H9V29H8zM12,28H13V29H12zM13,28H14V29H13zM14,28H15V29H14zM16,28H17V29H16zM17,28H18V29H17zM18,28H19V29H18zM19,28H20V29H19zM24,28H25V29H24zM25,28H26V29H25zM26,28H27V29H26zM28,28H29V29H28zM30,28H31V29H30zM32,28H33V29H32zM33,28H34V29H33zM2,29H3V30H2zM8,29H9V30H8zM10,29H11V30H10zM11,29H12V30H11zM12,29H13V30H12zM13,29H14V30H13zM14,29H15V30H14zM19,29H20V30H19zM20,29H21V30H20zM22,29H23V30H22zM26,29H27V30H26zM30,29H31V30H30zM31,29H32V30H31zM32,29H33V30H32zM33,29H34V30H33zM34,29H35V30H34zM2,30H3V31H2zM4,30H5V31H4zM5,30H6V31H5zM6,30H7V31H6zM8,30H9V31H8zM10,30H11V31H10zM11,30H12V31H11zM13,30H14V31H13zM14,30H15V31H14zM15,30H16V31H15zM17,30H18V31H17zM18,30H19V31H18zM22,30H23V31H22zM23,30H24V31H23zM24,30H25V31H24zM26,30H27V31H26zM27,30H28V31H27zM28,30H29V31H28zM29,30H30V31H29zM30,30H31V31H30zM31,30H32V31H31zM33,30H34V31H33zM34,30H35V31H34zM2,31H3V32H2zM4,31H5V32H4zM5,31H6V32H5zM6,31H7V32H6zM8,31H9V32H8zM10,31H11V32H10zM11,31H12V32H11zM15,31H16V32H15zM17,31H18V32H17zM19,31H20V32H19zM20,31H21V32H20zM26,31H27V32H26zM27,31H28V32H27zM30,31H31V32H30zM34,31H35V32H34zM2,32H3V33H2zM4,32H5V33H4zM5,32H6V33H5zM6,32H7V33H6zM8,32H9V33H8zM10,32H11V33H10zM12,32H13V33H12zM13,32H14V33H13zM16,32H17V33H16zM17,32H18V33H17zM18,32H19V33H18zM19,32H20V33H19zM22,32H23V33H22zM23,32H24V33H23zM28,32H29V33H28zM29,32H30V33H29zM31,32H32V33H31zM32,32H33V33H32zM2,33H3V34H2zM8,33H9V34H8zM12,33H13V34H12zM14,33H15V34H14zM15,33H16V34H15zM16,33H17V34H16zM17,33H18V34H17zM23,33H24V34H23zM24,33H25V34H24zM27,33H28V34H27zM28,33H29V34H28zM30,33H31V34H30zM31,33H32V34H31zM32,33H33V34H32zM2,34H3V35H2zM3,34H4V35H3zM4,34H5V35H4zM5,34H6V35H5zM6,34H7V35H6zM7,34H8V35H7zM8,34H9V35H8zM10,34H11V35H10zM11,34H12V35H11zM12,34H13V35H12zM13,34H14V35H13zM14,34H15V35H14zM15,34H16V35H15zM16,34H17V35H16zM17,34H18V35H17zM18,34H19V35H18zM19,34H20V35H19zM22,34H23V35H22zM24,34H25V35H24zM25,34H26V35H25zM26,34H27V35H26zM28,34H29V35H28zM29,34H30V35H29zM33,34H34V35H33z"></path></svg>
+        </button>
+        <div class="frame-note">לחיצה על הקוד מגדילה אותו למקרן</div>
+      </div>
+    </div>
+    <div class="notes">זוג לכל טאבלט. בספקטרומטר: לוחצים "התחל האזנה" ומאשרים מיקרופון. מצב "רציף" לקול, שריקה ורעשי סביבה; מצב "מכה" לחפצים שמקישים עליהם. המספר הגדול הוא התדר החזק ביותר, ו"📌 שמור מדידה" שומר אותו ברשימה. בשמירת ניקוד בסיימון מקלידים שם פרטי או שם קבוצה בלבד. שאלות סיכום: איזה גל דורש יותר אנרגיה? מה תחום התדרים ששמעתם?</div>
+  </section>
+
+  <!-- Part 3 · wrap-up questions -->
+  <section class="slide" data-title="חלק 3: סיכום הטאבלטים">
+    <span class="part-tag">חלק 3 · סיכום</span>
+    <h2>מה גיליתם בטאבלט?</h2>
+    <ul class="questions">
+      <li>איזה גל דורש יותר אנרגיה: חזק או חלש? גבוה או נמוך?</li>
+      <li>באיזה תחום תדרים הצלחתם לשמוע צליל? איך זה ביחס ל-20–20,000 Hz?</li>
+      <li>מה קורה אצל חייזרים ששומעים ("רואים") תחום אחר של צלילים?</li>
+    </ul>
+    <div class="notes">תחום השמיעה האנושי הרשמי הוא 20–20,000 Hz, ורוב הילדים ישמעו גבוה יותר ממבוגרים. מחברים לסיפור: אולי לחייזרים יש תחום אחר.</div>
+  </section>
+
+  <!-- 3 · Part 4 · ripple tank / simulator -->
+  <section class="slide" data-title="חלק 4: התפשטות גל">
+    <span class="part-tag">חלק 4 · הדגמה</span>
+    <div class="split">
+      <div>
+        <h2>איך גל מתפשט במרחב?</h2>
+        <div class="bridge"><span class="label">קישור (להקראה)</span>
+          בטאבלט ראינו את הגל כקו על המסך, אבל במציאות הקול יוצא לכל הכיוונים. עכשיו נראה איך גל מתפשט במרחב, מה קורה כשהוא פוגע בקיר וכששני גלים נפגשים.
+        </div>
+        <div class="row">
+          <button class="btn" data-sim="1d">שלב א' · גל על קו</button>
+          <button class="btn ghost" data-sim="2d">שלב ב' · גל על משטח</button>
+        </div>
+      </div>
+      <div class="frame-wrap">
+        <iframe class="frame" id="simFrame" title="סימולטור גלים" loading="lazy" data-src-1d="https://visualpde.com/sim/#options=_1Gz2bdfRsVoyzWQE" data-src-2d="https://visualpde.com/sim/?preset=waveEquation"></iframe>
+        <div class="frame-note">אם הסימולטור לא נטען כאן: <a id="simLink" href="https://visualpde.com/sim/#options=_1Gz2bdfRsVoyzWQE" target="_blank" rel="noopener">פתחו אותו בלשונית חדשה ↗</a></div>
+      </div>
+    </div>
+    <div class="notes">אם יש אמבט גלים, עובדים איתו והסימולטור הוא גיבוי. בסימולטור החד־ממדי: הקו העבה הוא הסימולציה והקו הלבן הדק הוא הפתרון המדויק. ירוק = מנוחה, כתום = שיא, כחול = שפל.</div>
+  </section>
+
+  <!-- 4 · Part 4 · questions -->
+  <section class="slide" data-title="חלק 4: שאלות לכיתה">
+    <span class="part-tag">חלק 4 · שאלות לכיתה</span>
+    <h2>מה ראינו?</h2>
+    <div class="split text-wide">
+      <ul class="questions compact">
+        <li>מה יקרה אם תדברו ליד קיר? האם הקיר עוצר את הקול?</li>
+        <li>איך המרחק משפיע על העוצמה שבה שומעים את הקול?</li>
+        <li>למה קול לא יכול לעבור בין כוכבים, וגלי רדיו כן? למה צריך טלסקופ כדי לקלוט את התשדיר?</li>
+        <li>אם כל נקודה רק עולה ויורדת, מה בעצם זז קדימה?</li>
+      </ul>
+      <figure class="photo">
+        <img src="assets/images/dolphin-sonar.jpg" alt="דמות של אדם מתחת למים, כפי שדולפין &quot;רואה&quot; אותו בעזרת קול">
+        <figcaption><b>כך דולפין "רואה" בעזרת קול</b>הדולפין משמיע נקישות. הקול פוגע באדם וחוזר כהד, ומההד הדולפין בונה תמונה. זו סימולציה ממוחשבת של התמונה הזו.</figcaption>
+      </figure>
+    </div>
+    <div class="notes">קול צריך חומר (אוויר, מים, קיר) כדי לעבור. בחלל אין אוויר, ולכן התשדיר הגיע כגל רדיו. את השאלה האחרונה שואלים אם השתמשתם בסימולטורים. מה שזז קדימה הוא האנרגיה, לא המים. התמונה: הקיר מחזיר את הקול כהד, ודולפינים משתמשים בזה כדי "לראות". זה נקרא סונר או איתור הד. שואלים: "איך דולפין יכול לראות בלי אור?"</div>
+  </section>
+
+  <!-- Part 5 · singing bowl -->
+  <section class="slide" data-title="חלק 5: קערה טיבטית">
+    <span class="part-tag">חלק 5 · הדגמה</span>
+    <h2>קערה שמזיזה מים</h2>
+    <div class="bridge"><span class="label">קישור (להקראה)</span>
+      באמבט מנוע יצר גלים במים. עכשיו נראה שגם צליל יכול להזיז מים: הקערה רוטטת, והרטט עובר למים. הסתכלו טוב על המים כשהקערה "שרה".
+    </div>
+    <ul class="questions">
+      <li>מה קורה למים כשהצליל מתחזק?</li>
+      <li>האם זה מזכיר משהו שכבר ראינו היום?</li>
+    </ul>
+    <div class="notes">ממלאים מעט מים. משפשפים את השפה במקל בתנועה מעגלית אחידה עד שנשמע צליל מתמשך. בתהודה חזקה המים "קופצים" ומתיזים טיפות. משנים מהירות ולחץ ומראים את ההשפעה. החיבור לחלק 1: גם שם הרטט הזיז משהו (קרום הגומי).</div>
+  </section>
+
+  <!-- Part 6 · marbles on a water tray -->
+  <section class="slide" data-title="חלק 6: גולות על מגש מים">
+    <span class="part-tag">חלק 6 · התנסות בזוגות</span>
+    <h2>בונים בעצמנו את דפוסי התשדיר</h2>
+    <div class="bridge"><span class="label">קישור (להקראה)</span>
+      בתוך התשדיר גילינו שני דפוסים: אחד איטי וחזק, ואחד מהיר וחלש. אולי אלה שני "קולות" בשיחה חוצנית! עכשיו אתם תהיו מקור הגל: במגש תיצרו את הדפוסים בעצמכם.
+    </div>
+    <ol class="steps">
+      <li><b>גלים איטיים וחזקים:</b> עוצמה גבוהה או נמוכה? תדר גבוה או נמוך?</li>
+      <li><b>גלים מהירים וחלשים:</b> עוצמה גבוהה או נמוכה? תדר גבוה או נמוך?</li>
+      <li><b>חקו דפוס הליכה</b> של בן אדם</li>
+      <li><b>הקישו בקצב קבוע,</b> ואחר כך בקצב לא קבוע. מה ההבדל?</li>
+    </ol>
+    <p class="kit"><b>לכל זוג:</b> צלחת שטוחה עם מים · 2 גולות זכוכית קטנות ו-2 גדולות · 2 כדורי קלקר קטנים ו-2 גדולים</p>
+    <div class="notes">גולה גדולה שנופלת מגובה = גל חזק (משרעת גדולה). הקשות מהירות = תדר גבוה. מבקשים מכל זוג להראות לכיתה דפוס אחד.</div>
+  </section>
+
+  <!-- Part 7 · steel bowl membrane + sand -->
+  <section class="slide" data-title="חלק 7: ממברנה וחול">
+    <span class="part-tag">חלק 7 · התנסות בקבוצות</span>
+    <div class="split text-wide">
+      <div>
+        <h2>קול שמזיז חול</h2>
+        <div class="bridge"><span class="label">קישור (להקראה)</span>
+          במגש יצרתם גלים בידיים. עכשיו הרמקול ייצר אותם: נשתמש בקול כדי להזיז חול, ונבדוק איך התדר והעוצמה משנים את מה שרואים.
+        </div>
+        <ol class="steps">
+          <li><b>רמקול בתוך הקערה,</b> מחובר לטאבלט בבלוטוס</li>
+          <li><b>ניילון נצמד</b> מתוח היטב על כל הקערה</li>
+          <li><b>מעט חול</b> על הניילון, ומפעילים מוזיקה</li>
+          <li><b>מחולל תדרים:</b> מתחילים ב-50–100 Hz ועולים לאט. רושמים מתי מופיע דפוס</li>
+          <li><b>עוצמה:</b> מאיזו עוצמה החול מתחיל לזוז?</li>
+        </ol>
+      </div>
+      <div>
+        <div class="explain"><b>מה זו ממברנה?</b> יריעה דקה וגמישה שמתוחה על פתח, ואצלנו זה הניילון. הרמקול דוחף ומושך את האוויר בקערה, והממברנה עולה ויורדת בקצב של הצליל. החול קופץ, וכך רואים את תנועת האוויר.</div>
+        <p class="kit" style="margin-top:2vh"><b>לכל קבוצה (3–4):</b> מגש · קערת נירוסטה · רמקול JBL · ניילון נצמד · כוסית עם חול מסונן · טאבלט</p>
+        <div class="alert"><span>🧹</span><span>עובדים <b>רק על המגש</b>, כדי לא ללכלך את השולחן.</span></div>
+      </div>
+    </div>
+    <div class="notes">החיבור: הממברנה כאן, קרום הגומי במדמיין הקול (חלק 1) ועור התוף באוזן הם אותו רעיון.</div>
+  </section>
+
+  <!-- Part 8 · Chladni plate -->
+  <section class="slide dark" data-title="חלק 8: לוח כלאדני">
+    <span class="part-tag">חלק 8 · הדגמה</span>
+    <h2>הגילוי: החייזרים <em>רואים</em> צלילים</h2>
+    <div class="bridge"><span class="label">קישור (להקראה)</span>
+      ראיתם במו עיניכם שקול יוצר תבניות בחול. ניתוח התשדיר חשף שמי ששלח אותו לא שומע צלילים כמונו. הוא רואה דפוסים! הם יכולים "לראות" איך אנחנו מדברים, נושמים והולכים. הם לא מדברים כמונו, הם מציירים בעזרת קול.
+    </div>
+    <div class="h3">תדרים שבהם נוצרות צורות, מהפשוטה למורכבת:</div>
+    <div class="freqs">
+      <div class="freq">241<small>Hz</small></div>
+      <div class="freq">711<small>Hz</small></div>
+      <div class="freq">1299<small>Hz</small></div>
+      <div class="freq">1453<small>Hz</small></div>
+      <div class="freq">1870<small>Hz</small></div>
+    </div>
+    <ul class="questions" style="color:var(--ink)">
+      <li>איך מקבלים צורה פשוטה, ואיך צורה מורכבת?</li>
+      <li>מה יקרה אם נגביר או נחליש את העוצמה?</li>
+    </ul>
+    <div class="notes">מפזרים מלח מהמלחייה על הלוח ומפעילים בכל תדר בתורו. תדר גבוה = דפוס קטן ומורכב יותר. עוצמה חזקה = דפוס בולט ומהיר. הסבר מלא ותיאור הדפוסים: בקובץ ההרחבה, חלק 8.</div>
+  </section>
+
+  <!-- Part 9 · send the answer -->
+  <section class="slide" data-title="חלק 9: שולחים תשובה לחייזרים">
+    <span class="part-tag">חלק 9 · משימת סיכום</span>
+    <h2>שולחים תשובה לחייזרים</h2>
+    <div class="bridge"><span class="label">קישור (להקראה)</span>
+      עכשיו אנחנו יודעים איך החייזרים "קוראים": הם רואים את הצורה שהקול יוצר, וכל תדר הוא ציור אחר. מתחלקים ל-5 קבוצות. כל קבוצה מפיקה צליל אחד, ויחד ניצור את הודעת התשובה הראשונה.
+    </div>
+    <div class="h3">חמשת התדרים להודעה:</div>
+    <div class="freqs">
+      <div class="freq">129<small>קונטרבס · מיתר 2 משמאל</small></div>
+      <div class="freq">645<small>אבנים נסורות</small></div>
+      <div class="freq">1335<small>קסילופון אבן · קליד 3 מימין</small></div>
+      <div class="freq">1636<small>קולן</small></div>
+      <div class="freq">2304<small>קסילופון מתכת · קליד 5 משמאל</small></div>
+    </div>
+    <div class="alert"><span>👽</span><span><b>שימו לב!</b> לא שולחים תדרים מעל 3,500 Hz. החייזרים רגישים להם, והם עלולים "לסנוור" אותם ולפגוע בתקשורת.</span></div>
+    <div class="notes">אפשרות א' (בכיתה): בקבוקי זכוכית, בשקופית הבאה. אפשרות ב', אם אפשר לצאת: מתחם הקול בפארק המדע, כל קבוצה עם טאבלט ועם הכלי שליד התדר שלה. בלשונית הספקטרומטר בוחרים את תדר הקבוצה (קו ירוק), עוברים למצב "מכה" ומקישים על הכלי: כשהצליל בטווח ±3%, המספר נצבע ירוק.</div>
+  </section>
+
+  <!-- Part 9A · glass bottles (in class) -->
+  <section class="slide" data-title="חלק 9א: בקבוקי זכוכית">
+    <span class="part-tag">חלק 9 · אפשרות א' בכיתה</span>
+    <div class="split text-wide">
+      <div>
+        <h2>מכוונים בקבוק לתדר</h2>
+        <ol class="steps">
+          <li><b>מקישים על הבקבוק הריק</b> ומודדים בספקטרומטר בטאבלט (מצב "מכה"). זה הצליל הגבוה ביותר שלו</li>
+          <li><b>מוסיפים מעט מים</b> ומקישים שוב. הצליל יורד</li>
+          <li><b>חוזרים</b> (מעט מים, הקשה, בדיקה) עד שהמספר נצבע ירוק: הגעתם לתדר של הקבוצה</li>
+        </ol>
+        <div class="alert"><span>💧</span><span><b>ממלאים לאט!</b> מים שהוספנו כבר אי אפשר להוציא. אם הוספנו יותר מדי, הצליל יורד מתחת לתדר שרצינו.</span></div>
+      </div>
+      <div>
+        <div class="explain"><b>למה המים משנים את הצליל?</b> כשמקישים, הזכוכית רוטטת יחד עם המים שבתוכה. ככל שיש יותר מים, הרטט איטי יותר והצליל נמוך יותר.</div>
+        <p class="kit" style="margin-top:2vh"><b>לכל קבוצה (3–4):</b> מגש · משטפת מים · בקבוק זכוכית ריק · מקל הקשה מעץ · טאבלט</p>
+      </div>
+    </div>
+    <div class="notes">לבדוק מראש אילו מחמשת התדרים יוצאים מהבקבוקים שבכיתה, ולתת לכל קבוצה תדר שנמוך מהצליל של הבקבוק הריק שלה. ייתכן ש-129 Hz נמוך מדי לבקבוק. בספקטרומטר בוחרים את תדר הקבוצה בשורת "תדר יעד", והוא מופיע כקו ירוק על הגרף.</div>
+  </section>
+
+  <!-- Closing -->
+  <section class="slide dark" data-title="סיום: ההודעה נשלחה">
+    <div class="signal" aria-hidden="true">
+      <svg viewBox="0 0 150 150">
+        <circle class="ring" cx="75" cy="75" r="70"/><circle class="ring r2" cx="75" cy="75" r="70"/><circle class="ring r3" cx="75" cy="75" r="70"/>
+        <circle cx="75" cy="75" r="10" fill="#1FB6A6"/>
+      </svg>
+    </div>
+    <span class="part-tag">סיום</span>
+    <h1>ההודעה נשלחה! 🛸</h1>
+    <p class="lead">היום ראינו שקול הוא גל. ראינו שלכל גל יש תדר ועוצמה, ושצלילים יכולים לצייר צורות. עכשיו נחכה לתשובה מהחלל...</p>
+    <div class="notes">שאלת סיכום לכיתה: מה הדבר הכי מפתיע שגיליתם היום על קול?</div>
+  </section>
+
+</div>
+
+<nav class="bar" aria-label="ניווט במצגת">
+  <button id="prevBtn" title="הקודם (חץ ימינה)">▶ הקודם</button>
+  <button class="toc-btn" id="tocBtn" title="תוכן (T)">☰ <span class="hide-sm">תוכן</span></button>
+  <button id="notesBtn" aria-pressed="false" title="הערות למדריך (N)">📝 <span class="hide-sm">הערות</span></button>
+  <button id="fsBtn" title="מסך מלא (F)">⛶</button>
+  <div class="progress" aria-hidden="true"><span id="progress"></span></div>
+  <span class="counter" id="counter">1/1</span>
+  <button id="nextBtn" title="הבא (חץ שמאלה)">הבא ◀</button>
+</nav>
+
+<div class="toc" id="toc" role="dialog" aria-label="תוכן"><ol id="tocList"></ol></div>
+
+<div class="qr-modal" id="qrModal">
+  <div class="qr"><svg viewBox="0 0 37 37" shape-rendering="crispEdges"><path fill="#132347" d="M2,2H3V3H2zM3,2H4V3H3zM4,2H5V3H4zM5,2H6V3H5zM6,2H7V3H6zM7,2H8V3H7zM8,2H9V3H8zM11,2H12V3H11zM13,2H14V3H13zM14,2H15V3H14zM16,2H17V3H16zM18,2H19V3H18zM20,2H21V3H20zM21,2H22V3H21zM24,2H25V3H24zM25,2H26V3H25zM26,2H27V3H26zM28,2H29V3H28zM29,2H30V3H29zM30,2H31V3H30zM31,2H32V3H31zM32,2H33V3H32zM33,2H34V3H33zM34,2H35V3H34zM2,3H3V4H2zM8,3H9V4H8zM12,3H13V4H12zM13,3H14V4H13zM17,3H18V4H17zM18,3H19V4H18zM20,3H21V4H20zM23,3H24V4H23zM24,3H25V4H24zM28,3H29V4H28zM34,3H35V4H34zM2,4H3V5H2zM4,4H5V5H4zM5,4H6V5H5zM6,4H7V5H6zM8,4H9V5H8zM10,4H11V5H10zM11,4H12V5H11zM12,4H13V5H12zM13,4H14V5H13zM16,4H17V5H16zM17,4H18V5H17zM18,4H19V5H18zM21,4H22V5H21zM23,4H24V5H23zM26,4H27V5H26zM28,4H29V5H28zM30,4H31V5H30zM31,4H32V5H31zM32,4H33V5H32zM34,4H35V5H34zM2,5H3V6H2zM4,5H5V6H4zM5,5H6V6H5zM6,5H7V6H6zM8,5H9V6H8zM10,5H11V6H10zM13,5H14V6H13zM20,5H21V6H20zM23,5H24V6H23zM25,5H26V6H25zM26,5H27V6H26zM28,5H29V6H28zM30,5H31V6H30zM31,5H32V6H31zM32,5H33V6H32zM34,5H35V6H34zM2,6H3V7H2zM4,6H5V7H4zM5,6H6V7H5zM6,6H7V7H6zM8,6H9V7H8zM10,6H11V7H10zM11,6H12V7H11zM16,6H17V7H16zM17,6H18V7H17zM18,6H19V7H18zM19,6H20V7H19zM22,6H23V7H22zM23,6H24V7H23zM25,6H26V7H25zM28,6H29V7H28zM30,6H31V7H30zM31,6H32V7H31zM32,6H33V7H32zM34,6H35V7H34zM2,7H3V8H2zM8,7H9V8H8zM10,7H11V8H10zM12,7H13V8H12zM13,7H14V8H13zM15,7H16V8H15zM19,7H20V8H19zM21,7H22V8H21zM23,7H24V8H23zM28,7H29V8H28zM34,7H35V8H34zM2,8H3V9H2zM3,8H4V9H3zM4,8H5V9H4zM5,8H6V9H5zM6,8H7V9H6zM7,8H8V9H7zM8,8H9V9H8zM10,8H11V9H10zM12,8H13V9H12zM14,8H15V9H14zM16,8H17V9H16zM18,8H19V9H18zM20,8H21V9H20zM22,8H23V9H22zM24,8H25V9H24zM26,8H27V9H26zM28,8H29V9H28zM29,8H30V9H29zM30,8H31V9H30zM31,8H32V9H31zM32,8H33V9H32zM33,8H34V9H33zM34,8H35V9H34zM10,9H11V10H10zM13,9H14V10H13zM16,9H17V10H16zM18,9H19V10H18zM20,9H21V10H20zM21,9H22V10H21zM22,9H23V10H22zM23,9H24V10H23zM24,9H25V10H24zM2,10H3V11H2zM4,10H5V11H4zM5,10H6V11H5zM6,10H7V11H6zM7,10H8V11H7zM8,10H9V11H8zM11,10H12V11H11zM12,10H13V11H12zM14,10H15V11H14zM15,10H16V11H15zM16,10H17V11H16zM19,10H20V11H19zM21,10H22V11H21zM25,10H26V11H25zM28,10H29V11H28zM29,10H30V11H29zM30,10H31V11H30zM31,10H32V11H31zM32,10H33V11H32zM3,11H4V12H3zM4,11H5V12H4zM5,11H6V12H5zM7,11H8V12H7zM9,11H10V12H9zM11,11H12V12H11zM14,11H15V12H14zM15,11H16V12H15zM19,11H20V12H19zM20,11H21V12H20zM21,11H22V12H21zM22,11H23V12H22zM25,11H26V12H25zM26,11H27V12H26zM28,11H29V12H28zM29,11H30V12H29zM31,11H32V12H31zM32,11H33V12H32zM34,11H35V12H34zM4,12H5V13H4zM6,12H7V13H6zM7,12H8V13H7zM8,12H9V13H8zM12,12H13V13H12zM14,12H15V13H14zM15,12H16V13H15zM16,12H17V13H16zM17,12H18V13H17zM18,12H19V13H18zM19,12H20V13H19zM22,12H23V13H22zM24,12H25V13H24zM27,12H28V13H27zM30,12H31V13H30zM32,12H33V13H32zM33,12H34V13H33zM2,13H3V14H2zM4,13H5V14H4zM6,13H7V14H6zM10,13H11V14H10zM12,13H13V14H12zM13,13H14V14H13zM14,13H15V14H14zM15,13H16V14H15zM17,13H18V14H17zM18,13H19V14H18zM19,13H20V14H19zM20,13H21V14H20zM22,13H23V14H22zM26,13H27V14H26zM27,13H28V14H27zM30,13H31V14H30zM31,13H32V14H31zM32,13H33V14H32zM34,13H35V14H34zM2,14H3V15H2zM8,14H9V15H8zM9,14H10V15H9zM10,14H11V15H10zM11,14H12V15H11zM12,14H13V15H12zM13,14H14V15H13zM14,14H15V15H14zM16,14H17V15H16zM17,14H18V15H17zM18,14H19V15H18zM22,14H23V15H22zM23,14H24V15H23zM24,14H25V15H24zM25,14H26V15H25zM26,14H27V15H26zM27,14H28V15H27zM29,14H30V15H29zM30,14H31V15H30zM31,14H32V15H31zM33,14H34V15H33zM34,14H35V15H34zM4,15H5V16H4zM6,15H7V16H6zM10,15H11V16H10zM12,15H13V16H12zM13,15H14V16H13zM17,15H18V16H17zM19,15H20V16H19zM20,15H21V16H20zM25,15H26V16H25zM27,15H28V16H27zM28,15H29V16H28zM31,15H32V16H31zM32,15H33V16H32zM33,15H34V16H33zM34,15H35V16H34zM2,16H3V17H2zM4,16H5V17H4zM8,16H9V17H8zM12,16H13V17H12zM13,16H14V17H13zM14,16H15V17H14zM15,16H16V17H15zM17,16H18V17H17zM18,16H19V17H18zM20,16H21V17H20zM22,16H23V17H22zM24,16H25V17H24zM26,16H27V17H26zM27,16H28V17H27zM28,16H29V17H28zM29,16H30V17H29zM32,16H33V17H32zM33,16H34V17H33zM5,17H6V18H5zM6,17H7V18H6zM17,17H18V18H17zM23,17H24V18H23zM27,17H28V18H27zM28,17H29V18H28zM32,17H33V18H32zM3,18H4V19H3zM4,18H5V19H4zM6,18H7V19H6zM7,18H8V19H7zM8,18H9V19H8zM9,18H10V19H9zM11,18H12V19H11zM12,18H13V19H12zM16,18H17V19H16zM17,18H18V19H17zM19,18H20V19H19zM22,18H23V19H22zM24,18H25V19H24zM27,18H28V19H27zM29,18H30V19H29zM30,18H31V19H30zM34,18H35V19H34zM2,19H3V20H2zM3,19H4V20H3zM4,19H5V20H4zM5,19H6V20H5zM6,19H7V20H6zM9,19H10V20H9zM11,19H12V20H11zM15,19H16V20H15zM16,19H17V20H16zM18,19H19V20H18zM20,19H21V20H20zM21,19H22V20H21zM22,19H23V20H22zM23,19H24V20H23zM25,19H26V20H25zM26,19H27V20H26zM27,19H28V20H27zM28,19H29V20H28zM29,19H30V20H29zM31,19H32V20H31zM32,19H33V20H32zM34,19H35V20H34zM2,20H3V21H2zM3,20H4V21H3zM4,20H5V21H4zM5,20H6V21H5zM6,20H7V21H6zM7,20H8V21H7zM8,20H9V21H8zM12,20H13V21H12zM13,20H14V21H13zM14,20H15V21H14zM16,20H17V21H16zM17,20H18V21H17zM18,20H19V21H18zM20,20H21V21H20zM23,20H24V21H23zM26,20H27V21H26zM28,20H29V21H28zM29,20H30V21H29zM30,20H31V21H30zM32,20H33V21H32zM33,20H34V21H33zM2,21H3V22H2zM3,21H4V22H3zM4,21H5V22H4zM6,21H7V22H6zM10,21H11V22H10zM11,21H12V22H11zM12,21H13V22H12zM13,21H14V22H13zM15,21H16V22H15zM17,21H18V22H17zM18,21H19V22H18zM23,21H24V22H23zM24,21H25V22H24zM26,21H27V22H26zM29,21H30V22H29zM30,21H31V22H30zM31,21H32V22H31zM32,21H33V22H32zM33,21H34V22H33zM3,22H4V23H3zM4,22H5V23H4zM5,22H6V23H5zM7,22H8V23H7zM8,22H9V23H8zM9,22H10V23H9zM10,22H11V23H10zM14,22H15V23H14zM17,22H18V23H17zM20,22H21V23H20zM21,22H22V23H21zM23,22H24V23H23zM25,22H26V23H25zM29,22H30V23H29zM30,22H31V23H30zM31,22H32V23H31zM33,22H34V23H33zM2,23H3V24H2zM7,23H8V24H7zM9,23H10V24H9zM10,23H11V24H10zM11,23H12V24H11zM12,23H13V24H12zM13,23H14V24H13zM15,23H16V24H15zM17,23H18V24H17zM18,23H19V24H18zM19,23H20V24H19zM22,23H23V24H22zM23,23H24V24H23zM24,23H25V24H24zM25,23H26V24H25zM28,23H29V24H28zM31,23H32V24H31zM34,23H35V24H34zM2,24H3V25H2zM4,24H5V25H4zM6,24H7V25H6zM8,24H9V25H8zM9,24H10V25H9zM12,24H13V25H12zM13,24H14V25H13zM15,24H16V25H15zM16,24H17V25H16zM19,24H20V25H19zM21,24H22V25H21zM24,24H25V25H24zM26,24H27V25H26zM29,24H30V25H29zM30,24H31V25H30zM31,24H32V25H31zM33,24H34V25H33zM2,25H3V26H2zM5,25H6V26H5zM7,25H8V26H7zM11,25H12V26H11zM12,25H13V26H12zM14,25H15V26H14zM15,25H16V26H15zM18,25H19V26H18zM21,25H22V26H21zM22,25H23V26H22zM23,25H24V26H23zM24,25H25V26H24zM26,25H27V26H26zM28,25H29V26H28zM30,25H31V26H30zM31,25H32V26H31zM32,25H33V26H32zM33,25H34V26H33zM2,26H3V27H2zM8,26H9V27H8zM13,26H14V27H13zM15,26H16V27H15zM16,26H17V27H16zM19,26H20V27H19zM20,26H21V27H20zM21,26H22V27H21zM24,26H25V27H24zM25,26H26V27H25zM26,26H27V27H26zM27,26H28V27H27zM28,26H29V27H28zM29,26H30V27H29zM30,26H31V27H30zM33,26H34V27H33zM34,26H35V27H34zM10,27H11V28H10zM12,27H13V28H12zM15,27H16V28H15zM16,27H17V28H16zM18,27H19V28H18zM19,27H20V28H19zM20,27H21V28H20zM21,27H22V28H21zM22,27H23V28H22zM25,27H26V28H25zM26,27H27V28H26zM30,27H31V28H30zM32,27H33V28H32zM33,27H34V28H33zM34,27H35V28H34zM2,28H3V29H2zM3,28H4V29H3zM4,28H5V29H4zM5,28H6V29H5zM6,28H7V29H6zM7,28H8V29H7zM8,28H9V29H8zM12,28H13V29H12zM13,28H14V29H13zM14,28H15V29H14zM16,28H17V29H16zM17,28H18V29H17zM18,28H19V29H18zM19,28H20V29H19zM24,28H25V29H24zM25,28H26V29H25zM26,28H27V29H26zM28,28H29V29H28zM30,28H31V29H30zM32,28H33V29H32zM33,28H34V29H33zM2,29H3V30H2zM8,29H9V30H8zM10,29H11V30H10zM11,29H12V30H11zM12,29H13V30H12zM13,29H14V30H13zM14,29H15V30H14zM19,29H20V30H19zM20,29H21V30H20zM22,29H23V30H22zM26,29H27V30H26zM30,29H31V30H30zM31,29H32V30H31zM32,29H33V30H32zM33,29H34V30H33zM34,29H35V30H34zM2,30H3V31H2zM4,30H5V31H4zM5,30H6V31H5zM6,30H7V31H6zM8,30H9V31H8zM10,30H11V31H10zM11,30H12V31H11zM13,30H14V31H13zM14,30H15V31H14zM15,30H16V31H15zM17,30H18V31H17zM18,30H19V31H18zM22,30H23V31H22zM23,30H24V31H23zM24,30H25V31H24zM26,30H27V31H26zM27,30H28V31H27zM28,30H29V31H28zM29,30H30V31H29zM30,30H31V31H30zM31,30H32V31H31zM33,30H34V31H33zM34,30H35V31H34zM2,31H3V32H2zM4,31H5V32H4zM5,31H6V32H5zM6,31H7V32H6zM8,31H9V32H8zM10,31H11V32H10zM11,31H12V32H11zM15,31H16V32H15zM17,31H18V32H17zM19,31H20V32H19zM20,31H21V32H20zM26,31H27V32H26zM27,31H28V32H27zM30,31H31V32H30zM34,31H35V32H34zM2,32H3V33H2zM4,32H5V33H4zM5,32H6V33H5zM6,32H7V33H6zM8,32H9V33H8zM10,32H11V33H10zM12,32H13V33H12zM13,32H14V33H13zM16,32H17V33H16zM17,32H18V33H17zM18,32H19V33H18zM19,32H20V33H19zM22,32H23V33H22zM23,32H24V33H23zM28,32H29V33H28zM29,32H30V33H29zM31,32H32V33H31zM32,32H33V33H32zM2,33H3V34H2zM8,33H9V34H8zM12,33H13V34H12zM14,33H15V34H14zM15,33H16V34H15zM16,33H17V34H16zM17,33H18V34H17zM23,33H24V34H23zM24,33H25V34H24zM27,33H28V34H27zM28,33H29V34H28zM30,33H31V34H30zM31,33H32V34H31zM32,33H33V34H32zM2,34H3V35H2zM3,34H4V35H3zM4,34H5V35H4zM5,34H6V35H5zM6,34H7V35H6zM7,34H8V35H7zM8,34H9V35H8zM10,34H11V35H10zM11,34H12V35H11zM12,34H13V35H12zM13,34H14V35H13zM14,34H15V35H14zM15,34H16V35H15zM16,34H17V35H16zM17,34H18V35H17zM18,34H19V35H18zM19,34H20V35H19zM22,34H23V35H22zM24,34H25V35H24zM25,34H26V35H25zM26,34H27V35H26zM28,34H29V35H28zM29,34H30V35H29zM33,34H34V35H33z"></path></svg></div>
+</div>
+
+<script>
+(function(){
+  const slides = [...document.querySelectorAll('.slide')];
+  const counter = document.getElementById('counter');
+  const progress = document.getElementById('progress');
+  const toc = document.getElementById('toc');
+  const tocList = document.getElementById('tocList');
+  let cur = 0;
+
+  slides.forEach((s,i)=>{
+    const li = document.createElement('li');
+    const a = document.createElement('a');
+    a.href = '#'+(i+1); a.textContent = (i+1)+'. '+(s.dataset.title||'');
+    a.addEventListener('click', e=>{ e.preventDefault(); go(i); toc.classList.remove('open'); });
+    li.appendChild(a); tocList.appendChild(li);
+  });
+
+  function go(i){
+    if (slides[cur] && slides[cur].querySelector('#scope') && window.scopeLeave && i!==cur) window.scopeLeave();
+    cur = Math.max(0, Math.min(slides.length-1, i));
+    slides.forEach((s,k)=>{ s.classList.toggle('active', k===cur); s.setAttribute('aria-hidden', k!==cur); });
+    counter.textContent = (cur+1)+'/'+slides.length;
+    progress.style.width = ((cur+1)/slides.length*100)+'%';
+    tocList.querySelectorAll('a').forEach((a,k)=>a.classList.toggle('cur',k===cur));
+    history.replaceState(null,'','#'+(cur+1));
+    // load the simulator only when its slide is shown
+    const f = slides[cur].querySelector('#simFrame');
+    if (f && !f.src) setSim('1d');
+  }
+
+  const frame = document.getElementById('simFrame');
+  const simLink = document.getElementById('simLink');
+  function setSim(which){
+    const url = frame.getAttribute('data-src-'+which);
+    frame.src = url; simLink.href = url;
+    document.querySelectorAll('[data-sim]').forEach(b=>b.classList.toggle('ghost', b.dataset.sim!==which));
+  }
+  document.querySelectorAll('[data-sim]').forEach(b=>b.addEventListener('click',()=>setSim(b.dataset.sim)));
+
+  function toggleNotes(){
+    const on = document.body.classList.toggle('show-notes');
+    document.getElementById('notesBtn').setAttribute('aria-pressed', on);
+  }
+  function toggleFs(){
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(()=>{});
+  }
+
+  document.getElementById('nextBtn').onclick = ()=>go(cur+1);
+  document.getElementById('prevBtn').onclick = ()=>go(cur-1);
+  document.getElementById('notesBtn').onclick = toggleNotes;
+  document.getElementById('fsBtn').onclick = toggleFs;
+  document.getElementById('tocBtn').onclick = ()=>toc.classList.toggle('open');
+  toc.addEventListener('click', e=>{ if(e.target===toc) toc.classList.remove('open'); });
+
+  const qrModal = document.getElementById('qrModal');
+  document.getElementById('qr-open').onclick = ()=>qrModal.classList.add('open');
+  qrModal.onclick = ()=>qrModal.classList.remove('open');
+
+  document.addEventListener('keydown', e=>{
+    if (e.target.closest && e.target.closest('input,textarea')) return;
+    if (e.key===' ' && e.target.closest && e.target.closest('button')) return; // Space presses the focused button
+    // RTL: the next slide is to the left
+    if (['ArrowLeft','PageDown',' '].includes(e.key)){ e.preventDefault(); go(cur+1); }
+    else if (['ArrowRight','PageUp'].includes(e.key)){ e.preventDefault(); go(cur-1); }
+    else if (e.key==='Home') go(0);
+    else if (e.key==='End') go(slides.length-1);
+    else if (e.key==='n'||e.key==='N'||e.key==='מ') toggleNotes();
+    else if (e.key==='f'||e.key==='F'||e.key==='כ') toggleFs();
+    else if (e.key==='t'||e.key==='T'||e.key==='א') toc.classList.toggle('open');
+    else if (e.key==='Escape'){ toc.classList.remove('open'); qrModal.classList.remove('open'); }
+  });
+
+  // swipe on touch screens
+  let sx=null;
+  document.getElementById('deck').addEventListener('touchstart',e=>{ sx=e.touches[0].clientX; },{passive:true});
+  document.getElementById('deck').addEventListener('touchend',e=>{
+    if(sx===null) return; const dx=e.changedTouches[0].clientX-sx; sx=null;
+    if (Math.abs(dx)>60) go(cur + (dx>0 ? 1 : -1));
+  });
+
+  const start = parseInt(location.hash.slice(1),10);
+  go(isNaN(start) ? 0 : start-1);
+})();
+</script>
+<script>
+/* ── Live microphone scope: time domain (oscilloscope) + frequency domain ── */
+(function(){
+  var FFT_SIZE = 8192;
+  var F_MIN = 50, F_MAX = 5000;          // frequency view range (Hz, log axis)
+  var DB_FLOOR = -100, DB_TOP = -20;     // frequency view dB range
+
+  var el = function(id){ return document.getElementById(id); };
+  var scope = el('scope'), screen = el('scope-screen'), canvas = el('scope-canvas');
+  var ctx = canvas.getContext('2d');
+  var micBtn = el('scope-mic'), timeBtn = el('scope-mode-time'), freqBtn = el('scope-mode-freq');
+  var freezeBtn = el('scope-freeze'), toneBtn = el('scope-tone'), fullBtn = el('scope-full');
+  var gainIn = el('scope-gain'), spanIn = el('scope-span'), spanWrap = el('scope-span-wrap');
+  var msg = el('scope-msg'), peakChip = el('scope-peak'), frozenChip = el('scope-frozen');
+
+  var audioCtx = null, analyser = null, stream = null, micSource = null;
+  var osc = null, oscGain = null;
+  var timeData = null, freqData = null, smoothFreq = null;
+  var mode = 'time', frozen = false, running = false;
+  var dpr = 1, W = 0, H = 0;
+
+  // ── Audio ────────────────────────────────────────────────────────────
+  function ensureAudio(){
+    if (audioCtx) return;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    audioCtx = new AC();
+    analyser = audioCtx.createAnalyser();
+    analyser.fftSize = FFT_SIZE;
+    analyser.smoothingTimeConstant = 0.5;
+    analyser.minDecibels = DB_FLOOR;
+    analyser.maxDecibels = DB_TOP;
+    timeData = new Float32Array(analyser.fftSize);
+    freqData = new Float32Array(analyser.frequencyBinCount);
+    smoothFreq = new Float32Array(analyser.frequencyBinCount).fill(DB_FLOOR);
+  }
+
+  function showMsg(text, isErr){
+    msg.textContent = text || '';
+    msg.hidden = !text;
+    msg.classList.toggle('err', !!isErr);
+  }
+
+  async function startMic(){
+    if (!window.isSecureContext){
+      showMsg('המיקרופון עובד רק בכתובת מאובטחת (https) או ב-localhost', true); return;
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      showMsg('הדפדפן הזה לא תומך במיקרופון. נסו Chrome, Edge או Safari עדכניים', true); return;
+    }
+    try{
+      ensureAudio();
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio:{ echoCancellation:false, noiseSuppression:false, autoGainControl:false },
+        video:false
+      });
+      if (audioCtx.state === 'suspended') await audioCtx.resume();
+      micSource = audioCtx.createMediaStreamSource(stream);
+      micSource.connect(analyser);   // NOT connected to speakers: no feedback
+      running = true;
+      setFrozen(false);
+      showMsg('');
+      micBtn.textContent = '⏹ עצירת מיקרופון';
+      micBtn.classList.add('on');
+    }catch(err){
+      var denied = err && (err.name === 'NotAllowedError' || err.name === 'SecurityError');
+      showMsg(denied ? 'הגישה למיקרופון נחסמה. אשרו גישה בסרגל הכתובת ונסו שוב'
+                     : 'לא נמצא מיקרופון. בדקו שהוא מחובר ונסו שוב', true);
+      stopMic();
+    }
+  }
+
+  function stopMic(){
+    if (stream){ stream.getTracks().forEach(function(t){ t.stop(); }); stream = null; }
+    if (micSource){ try{ micSource.disconnect(); }catch(e){} micSource = null; }
+    running = !!osc;
+    micBtn.textContent = '🎤 הפעלת מיקרופון';
+    micBtn.classList.remove('on');
+    if (!running) showMsg('לחצו על "הפעלת מיקרופון" ודברו');
+  }
+
+  // A pure 440 Hz sine: played on the speakers AND fed straight into the
+  // analyser, so the clean single-frequency shape shows even without a mic.
+  function toggleTone(){
+    if (osc){
+      oscGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.02);
+      var o = osc; osc = null;
+      setTimeout(function(){ try{ o.stop(); o.disconnect(); }catch(e){} }, 150);
+      toneBtn.classList.remove('on'); toneBtn.setAttribute('aria-pressed','false');
+      running = !!stream;
+      if (!running) showMsg('לחצו על "הפעלת מיקרופון" ודברו');
+      return;
+    }
+    ensureAudio();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    osc = audioCtx.createOscillator();
+    osc.type = 'sine'; osc.frequency.value = 440;
+    oscGain = audioCtx.createGain();
+    oscGain.gain.value = 0;
+    oscGain.gain.setTargetAtTime(0.25, audioCtx.currentTime, 0.02);
+    osc.connect(oscGain);
+    oscGain.connect(audioCtx.destination);
+    oscGain.connect(analyser);
+    osc.start();
+    running = true;
+    setFrozen(false);
+    showMsg('');
+    toneBtn.classList.add('on'); toneBtn.setAttribute('aria-pressed','true');
+  }
+
+  // ── UI state ─────────────────────────────────────────────────────────
+  function setMode(m){
+    mode = m;
+    timeBtn.setAttribute('aria-pressed', m === 'time');
+    freqBtn.setAttribute('aria-pressed', m === 'freq');
+    spanWrap.style.display = m === 'time' ? '' : 'none';
+    if (frozen) draw(); // redraw the held frame in the new view
+  }
+  function setFrozen(f){
+    frozen = f;
+    freezeBtn.classList.toggle('on', f);
+    freezeBtn.setAttribute('aria-pressed', f);
+    freezeBtn.textContent = f ? '▶ המשך' : '⏸ הקפאה';
+    frozenChip.hidden = !f;
+  }
+
+  function isFull(){ return scope.classList.contains('is-full'); }
+  function setFull(on){
+    scope.classList.toggle('is-full', on);
+    document.body.classList.toggle('scope-lock', on);
+    fullBtn.textContent = on ? '✕ יציאה ממסך מלא' : '⛶ מסך מלא';
+    resize();
+  }
+  function exitFull(){
+    var fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    if (fsEl){ try{ var p = (document.exitFullscreen || document.webkitExitFullscreen).call(document); if (p && p.catch) p.catch(function(){}); }catch(e){} }
+    setFull(false);
+  }
+  function toggleFull(){
+    var fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    if (fsEl || isFull()){ exitFull(); return; }
+    var req = scope.requestFullscreen || scope.webkitRequestFullscreen;
+    setFull(true); // CSS fallback works even where the Fullscreen API doesn't (iPhone)
+    if (req){ try{ var p = req.call(scope); if (p && p.catch) p.catch(function(){}); }catch(e){} }
+  }
+  function onFsChange(){
+    var fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    if (!fsEl && isFull()) setFull(false);
+  }
+  document.addEventListener('fullscreenchange', onFsChange);
+  document.addEventListener('webkitfullscreenchange', onFsChange);
+
+  micBtn.addEventListener('click', function(){ stream ? stopMic() : startMic(); });
+  timeBtn.addEventListener('click', function(){ setMode('time'); });
+  freqBtn.addEventListener('click', function(){ setMode('freq'); });
+  freezeBtn.addEventListener('click', function(){ setFrozen(!frozen); });
+  toneBtn.addEventListener('click', toggleTone);
+  fullBtn.addEventListener('click', toggleFull);
+  screen.addEventListener('dblclick', toggleFull);
+  gainIn.addEventListener('input', function(){ if (frozen) draw(); });
+  spanIn.addEventListener('input', function(){ if (frozen) draw(); });
+
+  document.addEventListener('keydown', function(e){
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    var t = e.target, tag = t && t.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    if (!scope.closest('.slide').classList.contains('active')) return;
+    var k = e.key;
+    if (k === ' ' || k === 'Spacebar'){
+      if (tag === 'BUTTON') return; // let Space activate the focused button
+      e.preventDefault(); e.stopImmediatePropagation(); setFrozen(!frozen);
+    } else if (k === '1'){ setMode('time'); }
+    else if (k === '2'){ setMode('freq'); }
+    else if (k === 'Enter' && tag !== 'BUTTON'){ toggleFull(); }
+    else if (k === 'Escape' && isFull()){ exitFull(); }
+    else if (isFull() && /^Arrow|^Page/.test(k)){ e.stopImmediatePropagation(); }
+  }, true); // capture: runs before the deck's own keys
+
+  // ── Canvas ───────────────────────────────────────────────────────────
+  function resize(){
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = Math.max(1, Math.round(screen.clientWidth * dpr));
+    H = Math.max(1, Math.round(screen.clientHeight * dpr));
+    canvas.width = W; canvas.height = H;
+    draw();
+  }
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(screen);
+  else window.addEventListener('resize', resize);
+
+  function px(n){ return n * dpr * (isFull() ? 1.5 : 1); }
+  function font(size){ return '700 ' + px(size) + 'px Rubik, Heebo, sans-serif'; }
+
+  function clear(){
+    ctx.fillStyle = '#03100A';
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  function drawTimeGrid(spanMs){
+    var padB = px(26);
+    ctx.lineWidth = Math.max(1, dpr);
+    ctx.strokeStyle = 'rgba(61,255,176,0.10)';
+    var divs = 10, i;
+    for (i = 1; i < divs; i++){
+      var x = Math.round(W * i / divs) + 0.5;
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H - padB); ctx.stroke();
+    }
+    for (i = 1; i < 8; i++){
+      var y = Math.round((H - padB) * i / 8) + 0.5;
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(61,255,176,0.30)';
+    ctx.beginPath(); ctx.moveTo(0, (H - padB) / 2); ctx.lineTo(W, (H - padB) / 2); ctx.stroke();
+
+    ctx.fillStyle = 'rgba(185,245,220,0.75)';
+    ctx.font = font(12);
+    ctx.textBaseline = 'bottom';
+    for (i = 0; i <= divs; i += 2){
+      var ms = spanMs * i / divs;
+      var label = (ms % 1 === 0 ? ms.toFixed(0) : ms.toFixed(1)) + ' ms';
+      ctx.textAlign = i === 0 ? 'left' : (i === divs ? 'right' : 'center');
+      ctx.fillText(label, W * i / divs + (i === 0 ? px(6) : i === divs ? -px(6) : 0), H - px(4));
+    }
+    return padB;
+  }
+
+  function drawTime(){
+    var spanMs = +spanIn.value;
+    var padB = drawTimeGrid(spanMs);
+    var plotH = H - padB, mid = plotH / 2;
+    var sr = audioCtx ? audioCtx.sampleRate : 48000;
+    var n = Math.min(Math.round(sr * spanMs / 1000), timeData ? timeData.length : 0);
+    if (!running && !frozen || !n){
+      ctx.strokeStyle = 'rgba(61,255,176,0.6)'; ctx.lineWidth = px(2);
+      ctx.beginPath(); ctx.moveTo(0, mid); ctx.lineTo(W, mid); ctx.stroke();
+      return;
+    }
+    // Rising-edge trigger (with a little hysteresis) so the wave stands still
+    var start = 0, maxStart = timeData.length - n, armed = false;
+    for (var i = 1; i < maxStart; i++){
+      if (timeData[i] < -0.01) armed = true;
+      if (armed && timeData[i - 1] <= 0 && timeData[i] > 0){ start = i; break; }
+    }
+    var gain = +gainIn.value;
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    // glow pass + sharp pass
+    var passes = [[px(9), 'rgba(61,255,176,0.18)'], [px(3), '#3DFFB0']];
+    for (var p = 0; p < passes.length; p++){
+      ctx.lineWidth = passes[p][0]; ctx.strokeStyle = passes[p][1];
+      ctx.beginPath();
+      var step = Math.max(1, Math.floor(n / W)); // ~1 sample per pixel
+      for (var j = 0; j < n; j += step){
+        var v = timeData[start + j] * gain;
+        if (v > 1) v = 1; else if (v < -1) v = -1;
+        var x = j / (n - 1) * W, y = mid - v * mid * 0.92;
+        if (j === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+  }
+
+  function fToX(f){ return Math.log(f / F_MIN) / Math.log(F_MAX / F_MIN) * W; }
+
+  function drawFreqGrid(){
+    var padB = px(26);
+    ctx.lineWidth = Math.max(1, dpr);
+    var narrow = W / dpr < 560;
+    var ticks = narrow ? [50,100,200,500,1000,2000,5000] : [50,100,200,300,500,1000,2000,3000,5000];
+    var minor = [60,70,80,90,150,400,600,700,800,900,1500,4000];
+    ctx.strokeStyle = 'rgba(61,255,176,0.05)';
+    minor.forEach(function(f){ var x = Math.round(fToX(f)) + 0.5;
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H - padB); ctx.stroke(); });
+    ctx.strokeStyle = 'rgba(61,255,176,0.13)';
+    ticks.forEach(function(f){ var x = Math.round(fToX(f)) + 0.5;
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H - padB); ctx.stroke(); });
+    for (var i = 1; i < 6; i++){
+      var y = Math.round((H - padB) * i / 6) + 0.5;
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(185,245,220,0.75)';
+    ctx.font = font(12); ctx.textBaseline = 'bottom';
+    ticks.forEach(function(f, idx){
+      var label = f >= 1000 ? (f / 1000) + 'k' : String(f);
+      var x = fToX(f);
+      ctx.textAlign = idx === 0 ? 'left' : (idx === ticks.length - 1 ? 'right' : 'center');
+      ctx.fillText(label + (idx === ticks.length - 1 ? ' Hz' : ''), x + (idx === 0 ? px(6) : idx === ticks.length - 1 ? -px(6) : 0), H - px(4));
+    });
+    return padB;
+  }
+
+  function drawFreq(){
+    var padB = drawFreqGrid();
+    var plotH = H - padB;
+    if (!running && !frozen || !smoothFreq){
+      ctx.strokeStyle = 'rgba(255,201,60,0.6)'; ctx.lineWidth = px(2);
+      ctx.beginPath(); ctx.moveTo(0, plotH - px(2)); ctx.lineTo(W, plotH - px(2)); ctx.stroke();
+      return;
+    }
+    var sr = audioCtx.sampleRate, binHz = sr / FFT_SIZE;
+    var gainDb = 20 * Math.log10(+gainIn.value) - 12; // gain 4 ≈ neutral
+    var level = function(db){
+      var t = (db + gainDb - DB_FLOOR) / (DB_TOP - DB_FLOOR);
+      return t < 0 ? 0 : t > 1 ? 1 : t;
+    };
+    // One point per pixel column: max of bins falling in that column
+    var cols = Math.max(2, Math.floor(W / Math.max(1, dpr)));
+    var ys = new Float32Array(cols);
+    for (var c = 0; c < cols; c++){
+      var f0 = F_MIN * Math.pow(F_MAX / F_MIN, c / cols);
+      var f1 = F_MIN * Math.pow(F_MAX / F_MIN, (c + 1) / cols);
+      var b0 = Math.floor(f0 / binHz), b1 = Math.max(b0, Math.floor(f1 / binHz));
+      var m = DB_FLOOR - 50;
+      for (var b = b0; b <= b1 && b < smoothFreq.length; b++) if (smoothFreq[b] > m) m = smoothFreq[b];
+      // interpolate when bins are wider than pixels (low frequencies)
+      if (b1 === b0 && b0 + 1 < smoothFreq.length){
+        var fr = (f0 / binHz) - b0;
+        m = smoothFreq[b0] * (1 - fr) + smoothFreq[b0 + 1] * fr;
+      }
+      ys[c] = plotH - level(m) * plotH * 0.95;
+    }
+    var grad = ctx.createLinearGradient(0, 0, 0, plotH);
+    grad.addColorStop(0, 'rgba(255,107,91,0.85)');
+    grad.addColorStop(0.45, 'rgba(255,201,60,0.65)');
+    grad.addColorStop(1, 'rgba(31,182,166,0.15)');
+    ctx.beginPath(); ctx.moveTo(0, plotH);
+    for (c = 0; c < cols; c++) ctx.lineTo(c / (cols - 1) * W, ys[c]);
+    ctx.lineTo(W, plotH); ctx.closePath();
+    ctx.fillStyle = grad; ctx.fill();
+    ctx.beginPath();
+    for (c = 0; c < cols; c++){ var x = c / (cols - 1) * W; if (c === 0) ctx.moveTo(x, ys[c]); else ctx.lineTo(x, ys[c]); }
+    ctx.strokeStyle = '#FFC93C'; ctx.lineWidth = px(2.5); ctx.lineJoin = 'round'; ctx.stroke();
+
+    // Mark the strongest separate peaks so "many frequencies" is visible
+    var peaks = findPeaks(binHz, 6);
+    ctx.font = font(13); ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+    peaks.forEach(function(pk, idx){
+      var x = fToX(pk.f), y = plotH - level(pk.db) * plotH * 0.95;
+      ctx.fillStyle = idx === 0 ? '#FF6B5B' : '#FFFFFF';
+      ctx.beginPath(); ctx.arc(x, y, px(idx === 0 ? 6 : 4.5), 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.92)';
+      ctx.fillText(Math.round(pk.f) + '', x, y - px(8));
+    });
+  }
+
+  // Local maxima above the noise, at least ~1/6 octave apart
+  function findPeaks(binHz, maxCount){
+    var lo = Math.max(2, Math.floor(F_MIN / binHz)), hi = Math.min(smoothFreq.length - 2, Math.ceil(F_MAX / binHz));
+    var top = DB_FLOOR, i;
+    for (i = lo; i <= hi; i++) if (smoothFreq[i] > top) top = smoothFreq[i];
+    var thresh = Math.max(top - 30, DB_FLOOR + 22);
+    var cand = [];
+    for (i = lo; i <= hi; i++){
+      var v = smoothFreq[i];
+      if (v > thresh && v >= smoothFreq[i - 1] && v >= smoothFreq[i + 1] && v >= smoothFreq[i - 2] && v >= smoothFreq[i + 2]){
+        // parabolic interpolation for a more accurate Hz label
+        var a = smoothFreq[i - 1], b = v, c = smoothFreq[i + 1];
+        var d = (a - 2 * b + c) === 0 ? 0 : 0.5 * (a - c) / (a - 2 * b + c);
+        cand.push({ f:(i + d) * binHz, db:v });
+      }
+    }
+    cand.sort(function(x, y){ return y.db - x.db; });
+    var out = [];
+    for (i = 0; i < cand.length && out.length < maxCount; i++){
+      var ok = true;
+      for (var j = 0; j < out.length; j++){
+        if (Math.abs(Math.log2(cand[i].f / out[j].f)) < 1 / 6){ ok = false; break; }
+      }
+      if (ok) out.push(cand[i]);
+    }
+    return out;
+  }
+
+  function updateReadout(){
+    if (!running && !frozen){ peakChip.textContent = '— Hz'; return; }
+    var binHz = audioCtx.sampleRate / FFT_SIZE;
+    var pk = findPeaks(binHz, 1)[0];
+    peakChip.textContent = !pk ? 'שקט…' : 'תדר חזק ביותר: ' + Math.round(pk.f) + ' Hz';
+  }
+
+  function draw(){
+    if (!W || !H) return;
+    clear();
+    if (mode === 'time') drawTime(); else drawFreq();
+  }
+
+  function loop(){
+    if (running && !frozen && analyser){
+      analyser.getFloatTimeDomainData(timeData);
+      analyser.getFloatFrequencyData(freqData);
+      for (var i = 0; i < freqData.length; i++){
+        var v = isFinite(freqData[i]) ? freqData[i] : DB_FLOOR - 50;
+        // fast attack, slower release: easier to read on a big screen
+        smoothFreq[i] = v > smoothFreq[i] ? v : smoothFreq[i] * 0.8 + v * 0.2;
+      }
+      updateReadout();
+      draw();
+    }
+    requestAnimationFrame(loop);
+  }
+
+  window.addEventListener('pagehide', function(){ stopMic(); if (osc) toggleTone(); });
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden && audioCtx && audioCtx.state === 'running' && !osc) audioCtx.suspend();
+    else if (!document.hidden && audioCtx && audioCtx.state === 'suspended' && running) audioCtx.resume();
+  });
+
+  window.scopeLeave = function(){ if (osc) toggleTone(); if (isFull()) exitFull(); };
+
+  setMode('time');
+  resize();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

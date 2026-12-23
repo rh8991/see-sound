@@ -17,7 +17,7 @@ An interactive web laboratory for exploring sound frequencies, built for educati
 - **Song Player**: "שירים" button plays simple songs note by note while drawing each note's waveform
 - **Bluetooth Tab**: Scan for and connect to nearby Bluetooth devices via the Web Bluetooth API
 - **Simon Game**: Memory game (`simon.html`) — repeat a growing sequence of musical notes while watching each note's waveform; shared top-10 leaderboard (Firebase Firestore)
-- **Spectrometer**: Live microphone analysis (`spectrum.html`) — sing or play a note and watch its frequency spectrum, fundamental, harmonics, and tuning in real time
+- **Spectrometer**: Live microphone analysis as a tab in the lab — sing, whistle or strike an object and see its frequencies in real time
 - **Guided Tours**: 9-step tour on the lab, 6-step tours on the spectrometer and Simon
 - **Manager Panel**: Password-protected admin page to add, edit, and delete frequency samples and categories
 - **Hebrew & RTL Support**: Full right-to-left interface
@@ -37,7 +37,7 @@ see-sound/
 │   ├── intro.html            # "What is a sound wave?" intro + live mic oscilloscope
 │   ├── index.html            # Main student interface (lab)
 │   ├── simon.html            # Simon memory game
-│   ├── spectrum.html         # Live microphone spectrometer
+│   ├── spectrum.html         # Musical bottles game
 │   ├── manager.html          # Manager / admin panel
 │   ├── css/
 │   │   └── style.css         # Stylesheet with RTL support
@@ -54,7 +54,8 @@ see-sound/
 │       ├── app.js            # Main student app logic
 │       ├── simon.js          # Simon game logic + leaderboard
 │       ├── firebase-config.js   # Firebase config for the Simon leaderboard
-│       ├── spectrum.js       # Spectrometer — mic capture, FFT display, pitch detection
+│       ├── spectrum-engine.js   # Shared mic / spectrum / strike-detection engine
+│       ├── spectro-tab.js    # Spectrometer tab of the lab
 │       └── manager.js        # Manager panel logic
 └── README.md
 ```
@@ -94,7 +95,7 @@ The student lab. Two-column layout: waveform canvas on the left, controls on the
 - **⏸️ השהה** — Pause audio and freeze the waveform
 - **🗑️ נקה** — Stop everything (including superposition) and clear the canvas
 
-**Floating buttons:** **ספקטרומטר**, **סיימון**, and **שירים** (song player modal; songs come from `docs/data/songs.json` and play with a now-playing bar ⏸️ / ⏹️).
+**Tabs:** 🎹 תווים, ⚙️ התאמה, 📊 ספקטרומטר, 📡 בלוטוס. **Bottom bar:** **סיימון**, **בקבוקים** and **שירים** (song player modal; songs come from `docs/data/songs.json` and play with a now-playing bar ⏸️ / ⏹️).
 
 The ℹ button opens a 9-step guided tour. The footer links to the Manager panel.
 
@@ -107,18 +108,19 @@ A Hebrew Simon Says memory game using the 7 musical notes (C D E F G A B). The g
 - **🏆 Leaderboard** — after a mistake, players can enter a name (max 20 chars) and save their score; the leaderboard shows the top 10. Scores are stored in Firebase Firestore (collection `simon-scores`, configured in `docs/js/firebase-config.js`) and shared across all devices. Without internet / Firebase the save option is hidden and the game still works
 - ℹ opens a 6-step guided tour; back link returns to `index.html`
 
-### Spectrometer (`spectrum.html`)
+### Spectrometer tab (in `index.html`)
 
-Live frequency-domain analysis of the microphone input — the counterpart to the time-domain waveform on the main page. Reached from the ספקטרומטר FAB on `index.html`.
+Live frequency analysis of the microphone, as the 📊 ספקטרומטר tab of the lab (also for outdoor activities). While the tab is open, the display panel shows the spectrum instead of the wave; leaving the tab releases the microphone. Code: `docs/js/spectro-tab.js` on top of the shared `docs/js/spectrum-engine.js`.
 
-- Log-scale FFT spectrum (8192-point) drawn on canvas, with frequency grid, octave (דו) markers, and an optional peak-hold envelope
-- Fundamental detected with normalized autocorrelation (octave-error resistant, works even when the fundamental is weak) and marked in red on the graph
-- Big note readout (Hebrew + scientific pitch, e.g. `לה` / `A4`) with a cents tuner bar and an input-level meter
-- Settings: display range (1k / 2k / 5k / 20k Hz), sensitivity, peak hold, note markers
-- **❄️ הקפא** freezes the display; the mic is released automatically when the page is hidden
-- ℹ opens a 6-step guided tour; back link returns to `index.html`
+- Log-scale FFT spectrum (8192-point) with a big readout of the strongest tone, the nearest note and a relative level meter
+- Two modes: **רציף** (continuous: voice, whistling, birds, engines) and **מכה** (one number per struck object, with background-noise learning and a 2-second calibration button)
+- Range 2k / 5k / 10k Hz; target chips for the five alien-message frequencies (129, 645, 1335, 1636, 2304 Hz) draw a ±3% green band and turn the readout green on target
+- **📌 שמור מדידה** keeps a list of the last 12 measurements (stored on the device); ⏸ freezes the graph; ⛶ fullscreen; the screen is kept awake while listening
+- Requires microphone permission and a secure context (`https://` or `localhost`), with Hebrew error messages
 
-Requires microphone permission and a secure context (`https://` or `localhost`); Hebrew error messages cover denied permission, no device, busy device, and insecure origin.
+### Musical bottles game (`spectrum.html`)
+
+A game that builds a scale from an empty glass bottle; reached from the בקבוקים button in the lab's bottom bar.
 
 ### Manager Panel (`manager.html`)
 
