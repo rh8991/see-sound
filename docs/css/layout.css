@@ -212,6 +212,15 @@ body.lab #samplesContainer {
   body.lab .samples-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
 }
 
+/* Tablet landscape (S6 Lite: 1333 × 800): three notes per row so the
+   volume slider fits above the bottom bar without scrolling */
+@media (orientation: landscape) and (min-width: 961px) and (min-height: 501px) {
+  body.lab .samples-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  body.lab .samples-grid .sample-btn { min-height: 60px; font-size: 0.95em; padding: 6px 38px 6px 6px; }
+  body.lab .tabs-header { margin-bottom: 6px; }
+  body.lab .category-tabs { margin-bottom: 6px; }
+}
+
 /* Phones on their side: every pixel of height counts */
 @media (orientation: landscape) and (max-height: 500px) {
   body.lab { --bar-h: 60px; }
